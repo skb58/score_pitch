@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="app-version" content="1.0.0" />
   <title>ScorePitch — 楽譜スキャン＆音程チェック</title>
   <style>
     :root {
@@ -48,7 +49,18 @@
       flex-shrink: 0; background: var(--bg2); border-bottom: 1px solid var(--bd);
       padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .h-brand-row { display: flex; align-items: center; gap: 5px; }
     .h-brand { font-size: 9px; font-weight: 800; color: var(--gold); letter-spacing: .08em; }
+    .ver-pill {
+      position: relative; display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 999px; font-size: 9px; font-weight: 800;
+      background: #17233b; color: #bae6fd; border: 1px solid rgba(56,189,248,.4);
+    }
+    .ver-dot {
+      display: none; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--red); box-shadow: 0 0 6px var(--red);
+    }
+    .ver-dot.show { display: inline-block; }
     .h-title { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .h-sub { font-size: 10px; color: var(--sub); }
     .hdr-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
@@ -60,6 +72,19 @@
       padding: 6px 9px; border-radius: 8px; font-size: 11px; font-weight: 800;
       background: #272210; color: var(--gold); border: 1px solid rgba(250,204,21,.45);
     }
+
+    /* Update Notification Banner */
+    #upd-banner {
+      display: none; flex-shrink: 0; padding: 6px 10px; gap: 6px;
+      background: linear-gradient(90deg, rgba(2,132,199,.25), rgba(129,140,248,.22));
+      border-bottom: 1px solid rgba(56,189,248,.5);
+      align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700;
+    }
+    #upd-banner.show { display: flex; }
+    #upd-banner-txt { color: #e0f2fe; min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upd-b-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .b-ub { padding: 4px 8px; border-radius: 7px; font-size: 10.5px; font-weight: 800; background: var(--card2); border: 1px solid var(--bd); color: #e2e8f0; }
+    .b-ub.pri { background: var(--gold); color: #0b1120; border-color: transparent; }
 
     .main { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
     .view { display: none; width: 100%; }
@@ -132,6 +157,7 @@
     .box { background: var(--card); border: 1px solid var(--bd); border-radius: 11px; padding: 9px; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
     .gem-box { border-color: rgba(56,189,248,.48); }
     .lib-box { border-color: rgba(250,204,21,.38); }
+    .upd-box { border-color: rgba(167,139,250,.48); }
     .box-hd { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; gap: 6px; }
     .step-lbl { font-size: 10.5px; font-weight: 700; color: #cbd5e1; }
     .col-body { display: flex; flex-direction: column; gap: 7px; }
@@ -227,6 +253,22 @@
     .b-diag { width: 100%; padding: 10px; border-radius: 10px; background: #101b2e; border: 1px solid rgba(56,189,248,.5); color: #a5f3fc; font-size: 12px; font-weight: 700; margin-top: 6px; }
     #diag-out { margin-top: 8px; padding: 9px; border-radius: 8px; background: #080e1c; border: 1px solid var(--bd); font-size: 11px; line-height: 1.55; display: none; white-space: pre-line; }
 
+    /* Update Card & Changelog Timeline */
+    .upd-pill { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #1b2844; color: #cbd5e1; border: 1px solid var(--bd); }
+    .upd-pill.ok { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.45); }
+    .upd-pill.new { background: rgba(250,204,21,.18); color: var(--gold); border-color: rgba(250,204,21,.65); }
+    .upd-sum { padding: 9px; border-radius: 10px; background: #0a1120; border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 6px; }
+    .upd-ver-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; }
+    .upd-log { display: flex; flex-direction: column; gap: 7px; max-height: 36dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .upd-item { padding: 8px 9px; border-radius: 9px; background: #0a1222; border: 1px solid rgba(148,163,184,.24); display: flex; flex-direction: column; gap: 4px; }
+    .upd-item.cur { border-color: rgba(56,189,248,.6); }
+    .upd-item.new { border-color: rgba(250,204,21,.65); background: rgba(250,204,21,.06); }
+    .upd-ihd { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .upd-bdg { padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; }
+    .upd-bdg.cur { background: rgba(56,189,248,.22); color: #bae6fd; }
+    .upd-bdg.new { background: rgba(250,204,21,.25); color: var(--gold); }
+    .upd-ul { margin: 2px 0 0; padding-left: 16px; font-size: 10.5px; color: #cbd5e1; line-height: 1.5; }
+
     .modal-bg { display: none; position: fixed; inset: 0; z-index: 2200; background: rgba(5,8,17,.78); align-items: center; justify-content: center; padding: 12px; }
     .modal-bg.show { display: flex; }
     .modal-card { width: 100%; max-width: 480px; max-height: 86dvh; overflow-y: auto; background: var(--card); border: 1px solid rgba(148,163,184,.35); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -249,7 +291,10 @@
   <div id="app">
     <header class="hdr">
       <div style="min-width:0;flex:1">
-        <div class="h-brand">SCOREPITCH</div>
+        <div class="h-brand-row">
+          <div class="h-brand">SCOREPITCH</div>
+          <button id="btn-hdr-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.0<span id="ver-dot" class="ver-dot"></span></button>
+        </div>
         <div id="h-title" class="h-title">練習メロディ（連桁・臨時記号）</div>
         <div id="h-sub" class="h-sub">原調: C | BPM 96 | 4/4</div>
       </div>
@@ -258,6 +303,15 @@
         <button id="btn-hdr-tab" class="btn-hdr-tab">📷 読込/編集</button>
       </div>
     </header>
+
+    <!-- New Version Notification Banner -->
+    <div id="upd-banner">
+      <span id="upd-banner-txt">🆕 新バージョンが公開されています</span>
+      <div class="upd-b-acts">
+        <button id="btn-upd-open" class="b-ub pri">詳細・更新</button>
+        <button id="btn-upd-dismiss" class="b-ub">後で</button>
+      </div>
+    </div>
 
     <main class="main">
       <!-- 1. PRACTICE TAB -->
@@ -503,8 +557,40 @@
                 <button id="btn-set-imp" class="b-sm">📥 ファイル読込 (.json/.txt)</button>
               </div>
             </div>
-            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全18項目）</button>
+            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全20項目）</button>
             <div id="diag-out"></div>
+          </div>
+
+          <!-- Version & Git Update Management Card -->
+          <div class="box upd-box">
+            <div class="box-hd" style="color:var(--lav)">
+              <span>🚀 バージョン・Gitアップデート管理</span>
+              <span id="upd-status-txt" class="upd-pill">未確認</span>
+            </div>
+            <div style="font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px">
+              <span>現在バージョン: <strong style="color:#fff">v1.0.0</strong> (2026-12-14)</span>
+              <span id="upd-last-chk">最終確認: 未実施</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <label style="font-size:10px;color:#cbd5e1;font-weight:700">GitHubリポジトリ（owner/repo 形式）</label>
+              <input id="upd-repo" class="lib-inp" type="text" placeholder="例: skb58/scorepitch（空欄時はGitHub Pagesから自動推定）" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <label style="font-size:10px;color:#cbd5e1;font-weight:700">対象ブランチ</label>
+              <input id="upd-branch" class="lib-inp" type="text" value="main" placeholder="main" />
+            </div>
+            <div class="set-row" style="padding:6px 0">
+              <span>🔄 起動時に自動で更新確認</span>
+              <input id="chk-upd-auto" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--gold)" />
+            </div>
+            <div class="set-row" style="padding:6px 0">
+              <span>🔔 ブラウザ通知（対応環境のみ）</span>
+              <input id="chk-upd-notify" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold)" />
+            </div>
+            <div class="row2">
+              <button id="btn-upd-check" class="b-sm pri">🔍 今すぐ更新確認</button>
+              <button id="btn-upd-modal" class="b-sm">📜 更新履歴・アップデート</button>
+            </div>
           </div>
         </div>
       </section>
@@ -548,6 +634,33 @@
     </div>
   </div>
 
+  <!-- Update & Changelog Modal -->
+  <div id="modal-upd" class="modal-bg">
+    <div class="modal-card">
+      <div class="box-hd"><span>🚀 アップデート＆更新履歴</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
+      <div class="upd-sum">
+        <div class="upd-ver-row">
+          <span>現在: <span style="color:#bae6fd">v1.0.0</span></span>
+          <span>最新: <span id="mupd-latest" style="color:var(--gold)">未確認</span></span>
+        </div>
+        <div id="mupd-msg" style="font-size:11px;color:var(--sub);line-height:1.45">
+          保存済み楽譜と設定はブラウザ内にそのまま保持されます。
+        </div>
+      </div>
+      <div class="col-body">
+        <button id="btn-mupd-check" class="b-tr-act">🔍 最新バージョンを確認</button>
+        <button id="btn-mupd-apply" class="b-tr-act">⬆️ 今すぐアップデート（キャッシュ更新）</button>
+        <div class="row2">
+          <button id="btn-mupd-dl" class="b-sm">📥 最新 index.html をDL</button>
+          <button id="btn-mupd-rel" class="b-sm">🔗 GitHub Releases</button>
+        </div>
+        <button id="btn-mupd-bak" class="b-sm">📦 更新前に全曲バックアップ</button>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-top:2px">📜 更新履歴</div>
+      <div id="mupd-log" class="upd-log"></div>
+    </div>
+  </div>
+
   <script>
   (function () {
     'use strict';
@@ -569,7 +682,7 @@
     function toast(msg) {
       const t = $('toast'); if (!t) return;
       t.textContent = msg; t.classList.add('show');
-      clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+      clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     function copySafe(txt) {
@@ -581,7 +694,29 @@
       } catch (e) { return false; }
     }
 
-    // 2. Constants & Application State
+    // 2. Version Constants, Changelog & Application State
+    const APP_VERSION = '1.0.0';
+    const APP_BUILD_DATE = '2026-12-14';
+    const UPD_CFG_KEY = 'sp_upd_cfg_v1';
+    const UPD_DISMISS_KEY = 'sp_upd_dismiss_v1';
+    const UPD_PREV_VER_KEY = 'sp_prev_ver_v1';
+    const LOCAL_CHANGELOG = [
+      {
+        version: '1.0.0',
+        date: '2026-12-14',
+        title: '初回正式リリース (v1.0.0)',
+        changes: [
+          '西洋記譜法ベクター描画エンジン（標準連桁・統一臨時記号・ベクター休符・非重なり配置・白玉透過・曲末終止線）',
+          'Audipo風 横スクロール＆慣性対応の同期ステージ（ラベンダー正解バー＋3色発光音程ライン＋光の玉）',
+          '相対オクターブ固定＆Goertzel基本波チェック付きYINピッチ検出・スパイクノイズ除去',
+          '非遮蔽の予備拍（カウントイン・初期ON）と3段階小節幅切替（狭/標準/広）',
+          'Geminiチャット連携OMRフロー＆元画像見比べパネル・五線譜直接クリック音符エディタ',
+          'アプリ内楽譜ライブラリ保存・JSON/テキスト入出力・SP1転送コード＆URL共有',
+          'Git/GitHub連携のバージョン確認・更新通知・更新履歴・アップデート機能を追加'
+        ]
+      }
+    ];
+
     const LEFT_PAD = 64, SCORE_H = 138, ED_SCORE_H = 148;
     const WIDTH_KEY = 'sp_width_v1', LIB_KEY = 'sp_lib_v1', LAST_KEY = 'sp_last_v1', GEM_URL_KEY = 'sp_gem_url';
     const MEASURE_WIDTH_PRESETS = {
@@ -635,6 +770,11 @@
       hist: [], refUrl: null, refName: '', refZoom: 100, refH: 'md', refVisible: true
     };
     const prev = { playing: false, sid: 0, beat: 0, startAudio: 0, total: 1, actIdx: -1, sched: new Set(), raf: 0 };
+    const upd = {
+      repo: '', branch: 'main', autoCheck: true, notify: false,
+      latest: null, hasUpdate: false, checking: false, lastChecked: '',
+      source: '', releaseUrl: '', downloadUrl: '', remoteHistory: [], statusText: '未確認'
+    };
 
     const m2hz = m => 440 * Math.pow(2, (m - 69) / 12);
     const hz2m = f => 69 + 12 * Math.log2(f / 440);
@@ -1472,8 +1612,8 @@
       return { type: 'single', score: normalizeScore(parseGeminiText(txt)) };
     }
 
-    function downloadFile(content, filename) {
-      const blob = new Blob([content], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    function downloadFile(content, filename, mime = 'application/json') {
+      const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -1497,6 +1637,288 @@
         });
         el.appendChild(row);
       });
+    }
+
+    // 8.5. Git / GitHub Version Management, Changelog, Notification & Updater
+    function cleanVer(v) {
+      return String(v || '').trim().replace(/^[vV]/, '');
+    }
+
+    function compareVersions(a, b) {
+      const pa = cleanVer(a).split('.').map(x => parseInt(x, 10) || 0);
+      const pb = cleanVer(b).split('.').map(x => parseInt(x, 10) || 0);
+      const len = Math.max(pa.length, pb.length, 3);
+      for (let i = 0; i < len; i++) {
+        const na = pa[i] || 0, nb = pb[i] || 0;
+        if (na > nb) return 1;
+        if (na < nb) return -1;
+      }
+      return 0;
+    }
+
+    function detectGitHubRepo(locObj, customRepo) {
+      const c = String(customRepo !== undefined ? customRepo : upd.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+      if (c && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(c)) return c;
+      const loc = locObj || window.location || {};
+      const host = String(loc.hostname || '').toLowerCase();
+      if (host.endsWith('.github.io')) {
+        const owner = host.split('.')[0];
+        const segs = String(loc.pathname || '').split('/').filter(Boolean);
+        const repo = segs[0] || `${owner}.github.io`;
+        if (owner && repo) return `${owner}/${repo}`;
+      }
+      return '';
+    }
+
+    function extractVersionFromHtml(html) {
+      const s = String(html || '');
+      const m1 = s.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+      if (m1 && m1[1]) return cleanVer(m1[1]);
+      const m2 = s.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+      if (m2 && m2[1]) return cleanVer(m2[1]);
+      return null;
+    }
+
+    function mergeChangelogs(remoteList, localList) {
+      const map = new Map();
+      [...(localList || []), ...(remoteList || [])].forEach(item => {
+        if (!item || !item.version) return;
+        const v = cleanVer(item.version);
+        const prevItem = map.get(v);
+        if (!prevItem || (item.changes && item.changes.length >= (prevItem.changes?.length || 0))) {
+          map.set(v, {
+            version: v,
+            date: String(item.date || '').slice(0, 10),
+            title: String(item.title || `v${v}`),
+            changes: Array.isArray(item.changes) ? item.changes : (item.notes ? String(item.notes).split(/\r?\n/).map(x => x.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [])
+          });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => compareVersions(b.version, a.version));
+    }
+
+    function loadUpdCfg() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(UPD_CFG_KEY) || '{}');
+        upd.repo = String(raw.repo || '').trim();
+        upd.branch = String(raw.branch || 'main').trim() || 'main';
+        upd.autoCheck = raw.autoCheck !== undefined ? Boolean(raw.autoCheck) : true;
+        upd.notify = Boolean(raw.notify);
+      } catch (e) {}
+      if ($('upd-repo')) $('upd-repo').value = upd.repo;
+      if ($('upd-branch')) $('upd-branch').value = upd.branch;
+      if ($('chk-upd-auto')) $('chk-upd-auto').checked = upd.autoCheck;
+      if ($('chk-upd-notify')) $('chk-upd-notify').checked = upd.notify;
+    }
+
+    function saveUpdCfg() {
+      upd.repo = ($('upd-repo')?.value || '').trim();
+      upd.branch = ($('upd-branch')?.value || 'main').trim() || 'main';
+      upd.autoCheck = Boolean($('chk-upd-auto')?.checked);
+      upd.notify = Boolean($('chk-upd-notify')?.checked);
+      try { localStorage.setItem(UPD_CFG_KEY, JSON.stringify({ repo: upd.repo, branch: upd.branch, autoCheck: upd.autoCheck, notify: upd.notify })); } catch (e) {}
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderUpdateUI() {
+      $('ver-dot')?.classList.toggle('show', upd.hasUpdate);
+      const stEl = $('upd-status-txt');
+      if (stEl) {
+        stEl.textContent = upd.statusText || '未確認';
+        stEl.className = 'upd-pill' + (upd.hasUpdate ? ' new' : upd.latest ? ' ok' : '');
+      }
+      if ($('upd-last-chk')) $('upd-last-chk').textContent = `最終確認: ${upd.lastChecked || '未実施'}`;
+      if ($('mupd-latest')) $('mupd-latest').textContent = upd.checking ? '確認中...' : (upd.latest ? `v${upd.latest}` : '未確認');
+
+      const msgEl = $('mupd-msg');
+      if (msgEl) {
+        if (upd.checking) msgEl.textContent = 'リモートリポジトリから最新バージョンを確認しています...';
+        else if (upd.hasUpdate && upd.latest) msgEl.textContent = `🆕 新バージョン v${upd.latest} が利用可能です（取得元: ${upd.source}）。保存済み楽譜と設定はブラウザ内にそのまま保持されます。`;
+        else if (upd.latest) msgEl.textContent = `✅ 最新のバージョン (v${APP_VERSION}) を使用中です（取得元: ${upd.source}）。保存済み楽譜と設定はブラウザ内に保持されます。`;
+        else msgEl.textContent = 'GitHubリポジトリを設定するか「最新バージョンを確認」を押してください。保存済み楽譜と設定はブラウザ内に保持されます。';
+      }
+
+      const applyBtn = $('btn-mupd-apply');
+      if (applyBtn) {
+        applyBtn.classList.toggle('pri', upd.hasUpdate);
+        applyBtn.textContent = upd.hasUpdate ? `⬆️ v${upd.latest} へ今すぐアップデート` : '⬆️ キャッシュを更新して再読込';
+      }
+
+      const dismissed = (() => { try { return localStorage.getItem(UPD_DISMISS_KEY) || ''; } catch (e) { return ''; } })();
+      const showBanner = Boolean(upd.hasUpdate && upd.latest && dismissed !== upd.latest);
+      if ($('upd-banner-txt') && upd.latest) $('upd-banner-txt').textContent = `🆕 新バージョン v${upd.latest} が公開されています`;
+      $('upd-banner')?.classList.toggle('show', showBanner);
+
+      const logEl = $('mupd-log');
+      if (logEl) {
+        const merged = mergeChangelogs(upd.remoteHistory, LOCAL_CHANGELOG);
+        logEl.innerHTML = '';
+        merged.forEach((item, idx) => {
+          const isCur = compareVersions(item.version, APP_VERSION) === 0;
+          const isNew = compareVersions(item.version, APP_VERSION) > 0;
+          const card = document.createElement('div');
+          card.className = 'upd-item' + (isNew ? ' new' : isCur ? ' cur' : '');
+          const badges = [];
+          if (isCur) badges.push('<span class="upd-bdg cur">現在</span>');
+          if (isNew) badges.push('<span class="upd-bdg new">NEW</span>');
+          else if (idx === 0 && !isNew) badges.push('<span class="upd-bdg cur">最新</span>');
+          const lis = (item.changes || []).map(c => `<li>${escHtml(c)}</li>`).join('');
+          card.innerHTML = `<div class="upd-ihd"><span style="font-size:11.5px;font-weight:800;color:#fff">v${escHtml(item.version)} ${escHtml(item.title)}</span><div style="display:flex;gap:4px;align-items:center">${badges.join('')}<span style="font-size:9.5px;color:var(--sub)">${escHtml(item.date)}</span></div></div>${lis ? `<ul class="upd-ul">${lis}</ul>` : ''}`;
+          logEl.appendChild(card);
+        });
+      }
+    }
+
+    function notifyNewVersion(latest) {
+      if (!upd.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      try {
+        new Notification('ScorePitch アップデート通知', { body: `新バージョン v${latest} が公開されています。` });
+      } catch (e) {}
+    }
+
+    async function checkForUpdates(manual = false) {
+      if (upd.checking) return;
+      saveUpdCfg();
+      upd.checking = true; upd.statusText = '確認中...'; renderUpdateUI();
+
+      const ts = Date.now(), isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+      const repo = detectGitHubRepo(location, upd.repo);
+      const branch = upd.branch || 'main';
+      let foundVer = null, source = '', relUrl = repo ? `https://github.com/${repo}/releases` : '', dlUrl = '', remoteHist = [];
+
+      const fetchSafe = async (url, asJson) => {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return asJson ? await r.json() : await r.text();
+      };
+
+      try {
+        // 1. Same-origin ./version.json
+        if (isHttp && !foundVer) {
+          try {
+            const j = await fetchSafe(`./version.json?_t=${ts}`, true);
+            if (j && j.version) {
+              foundVer = cleanVer(j.version); source = 'version.json';
+              if (j.downloadUrl) dlUrl = j.downloadUrl;
+              if (Array.isArray(j.history)) remoteHist = j.history;
+              else if (j.notes) remoteHist = [{ version: foundVer, date: j.date || '', title: j.title || `v${foundVer}`, notes: j.notes }];
+            }
+          } catch (e) {}
+        }
+
+        // 2. GitHub Releases API & raw fallback
+        if (repo && !foundVer) {
+          try {
+            const rels = await fetchSafe(`https://api.github.com/repos/${repo}/releases?per_page=10`, true);
+            if (Array.isArray(rels) && rels.length) {
+              const top = rels[0];
+              foundVer = cleanVer(top.tag_name || top.name);
+              source = 'GitHub Releases';
+              relUrl = top.html_url || relUrl;
+              const htmlAsset = (top.assets || []).find(a => /\.html$/i.test(a.name || ''));
+              if (htmlAsset) dlUrl = htmlAsset.browser_download_url;
+              remoteHist = rels.map(r => ({
+                version: cleanVer(r.tag_name || r.name),
+                date: String(r.published_at || '').slice(0, 10),
+                title: r.name || r.tag_name || '',
+                notes: r.body || ''
+              })).filter(x => x.version);
+            }
+          } catch (e) {}
+
+          if (!foundVer) {
+            try {
+              const j = await fetchSafe(`https://raw.githubusercontent.com/${repo}/${branch}/version.json?_t=${ts}`, true);
+              if (j && j.version) {
+                foundVer = cleanVer(j.version); source = `GitHub (${branch}/version.json)`;
+                if (Array.isArray(j.history)) remoteHist = j.history;
+              }
+            } catch (e) {}
+          }
+
+          if (!foundVer) {
+            try {
+              const h = await fetchSafe(`https://raw.githubusercontent.com/${repo}/${branch}/index.html?_t=${ts}`, false);
+              const v = extractVersionFromHtml(h);
+              if (v) { foundVer = v; source = `GitHub (${branch}/index.html)`; }
+            } catch (e) {}
+          }
+        }
+
+        // 3. Same-origin index.html fallback
+        if (isHttp && !foundVer) {
+          try {
+            const h = await fetchSafe(`${location.pathname}?_t=${ts}`, false);
+            const v = extractVersionFromHtml(h);
+            if (v) { foundVer = v; source = '配信ページ'; }
+          } catch (e) {}
+        }
+
+        const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+        upd.lastChecked = nowStr;
+        if (foundVer) {
+          upd.latest = foundVer;
+          upd.source = source;
+          upd.releaseUrl = relUrl;
+          upd.downloadUrl = dlUrl;
+          if (remoteHist.length) upd.remoteHistory = remoteHist;
+          upd.hasUpdate = compareVersions(foundVer, APP_VERSION) > 0;
+          upd.statusText = upd.hasUpdate ? `新バージョン v${foundVer}` : '最新です';
+          if (upd.hasUpdate) {
+            if (manual) try { localStorage.removeItem(UPD_DISMISS_KEY); } catch (e) {}
+            notifyNewVersion(foundVer);
+            if (manual) toast(`🆕 新バージョン v${foundVer} が見つかりました！`);
+          } else if (manual) {
+            toast(`✅ 最新の v${APP_VERSION} を使用中です`);
+          }
+        } else {
+          upd.statusText = manual ? '取得不可' : 'オフライン/未設定';
+          if (manual) toast('⚠️ 更新情報を取得できませんでした（リポジトリ設定や通信を確認）');
+        }
+      } finally {
+        upd.checking = false;
+        renderUpdateUI();
+      }
+    }
+
+    async function downloadLatestHtml() {
+      const repo = detectGitHubRepo(location, upd.repo), branch = upd.branch || 'main';
+      const url = upd.downloadUrl || (repo ? `https://raw.githubusercontent.com/${repo}/${branch}/index.html?_t=${Date.now()}` : (location.protocol.startsWith('http') ? `./index.html?_t=${Date.now()}` : ''));
+      if (!url) { toast('⚠️ GitHubリポジトリを設定してください'); return; }
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const html = await r.text();
+        const ver = upd.latest || extractVersionFromHtml(html) || APP_VERSION;
+        downloadFile(html, `ScorePitch_v${ver}.html`, 'text/html;charset=utf-8');
+        toast(`📥 ScorePitch_v${ver}.html を保存しました`);
+      } catch (e) {
+        toast('⚠️ ダウンロードに失敗しました（GitHub Releasesからお試しください）');
+      }
+    }
+
+    async function applyUpdate() {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        try {
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+          }
+          if ('caches' in window && caches.keys) {
+            const ks = await caches.keys();
+            await Promise.all(ks.map(k => caches.delete(k).catch(() => {})));
+          }
+        } catch (e) {}
+        const u = new URL(location.href);
+        u.searchParams.set('v', upd.latest || APP_VERSION);
+        u.searchParams.set('_r', String(Date.now()));
+        location.replace(u.toString());
+      } else {
+        await downloadLatestHtml();
+      }
     }
 
     // 9. Reference Image & Editor
@@ -1627,7 +2049,7 @@
       prev.raf = requestAnimationFrame(loop);
     }
 
-    // 10. Tab Switch & 18-Item Automated Self-Check
+    // 10. Tab Switch & 20-Item Automated Self-Check
     function switchTab(tab) {
       st.tab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1716,6 +2138,12 @@
       const code = encodeShareCode(DEFAULT_SONG), dec1 = importPayload(`SP1:${code}`).score, dec2 = importPayload(`https://example.com/#sp=${code}`).score;
       const dec3 = importPayload(exportScoreText(DEFAULT_SONG)).score;
       res.push(['18. 転送（テキスト＆SP1コード＆URLハッシュ往復）', dec1.title === DEFAULT_SONG.title && dec2.notes.length === DEFAULT_SONG.notes.length && dec3.notes.length === DEFAULT_SONG.notes.length]);
+      // 19. SemVer comparison & changelog merge
+      const mLog = mergeChangelogs([{ version: '1.1.0', date: '2026-12-20', title: 'Next', changes: ['test'] }], LOCAL_CHANGELOG);
+      res.push(['19. バージョン比較(SemVer)＆内蔵更新履歴・履歴マージ検証', compareVersions('1.0.10', '1.0.2') === 1 && compareVersions('v1.0.0', '1.0.0') === 0 && compareVersions('1.0.0', '1.1.0') === -1 && LOCAL_CHANGELOG.length >= 1 && mLog[0].version === '1.1.0']);
+      // 20. GitHub repo auto-detection & update UI DOM
+      const ghOk = detectGitHubRepo({ hostname: 'skb58.github.io', pathname: '/scorepitch/' }, '') === 'skb58/scorepitch';
+      res.push(['20. GitHub URL自動推定＆更新通知/モーダルDOM整合性', ghOk && Boolean($('btn-hdr-ver') && $('upd-banner') && $('modal-upd') && $('btn-upd-check') && $('btn-mupd-apply'))]);
 
       const pass = res.filter(x => x[1]).length;
       out.style.display = 'block';
@@ -1726,9 +2154,48 @@
     // 11. Event Binding & Init
     function bindAllEvents() {
       bindClick('btn-err-x', () => $('err-bar')?.classList.remove('show'));
+      bindClick('btn-hdr-ver', () => { renderUpdateUI(); $('modal-upd')?.classList.add('show'); });
       bindClick('btn-hdr-lib', () => { renderLibLists(); $('modal-lib')?.classList.add('show'); });
       bindClick('btn-hdr-tab', () => switchTab(st.tab === 'scan' ? 'practice' : 'scan'));
       document.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // Update Banner, Settings & Modal Events
+      bindClick('btn-upd-open', () => { renderUpdateUI(); $('modal-upd')?.classList.add('show'); });
+      bindClick('btn-upd-dismiss', () => {
+        if (upd.latest) try { localStorage.setItem(UPD_DISMISS_KEY, upd.latest); } catch (e) {}
+        $('upd-banner')?.classList.remove('show');
+      });
+      bindEvent('upd-repo', 'change', saveUpdCfg);
+      bindEvent('upd-branch', 'change', saveUpdCfg);
+      bindEvent('chk-upd-auto', 'change', saveUpdCfg);
+      bindEvent('chk-upd-notify', 'change', async e => {
+        if (e.target.checked && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          try {
+            const p = await Notification.requestPermission();
+            if (p !== 'granted') { e.target.checked = false; toast('⚠️ ブラウザ通知が許可されませんでした'); }
+          } catch (err) { e.target.checked = false; }
+        }
+        saveUpdCfg();
+      });
+      bindClick('btn-upd-check', () => checkForUpdates(true));
+      bindClick('btn-upd-modal', () => { renderUpdateUI(); $('modal-upd')?.classList.add('show'); });
+      bindClick('btn-mupd-x', () => $('modal-upd')?.classList.remove('show'));
+      bindClick('modal-upd', e => { if (e.target === $('modal-upd')) $('modal-upd').classList.remove('show'); });
+      bindClick('btn-mupd-check', () => checkForUpdates(true));
+      bindClick('btn-mupd-apply', applyUpdate);
+      bindClick('btn-mupd-dl', downloadLatestHtml);
+      bindClick('btn-mupd-rel', () => {
+        const repo = detectGitHubRepo(location, upd.repo);
+        const url = upd.releaseUrl || (repo ? `https://github.com/${repo}/releases` : '');
+        if (!url) { toast('⚠️ 設定タブでGitHubリポジトリを入力してください'); return; }
+        window.open(url, '_blank', 'noopener');
+      });
+      bindClick('btn-mupd-bak', () => {
+        const a = readLib();
+        if (!a.length) { toast('⚠️ 保存曲がありません'); return; }
+        downloadFile(JSON.stringify({ format: 'scorepitch-backup', version: 1, scores: a }, null, 2), `scorepitch_backup_v${APP_VERSION}.json`);
+        toast('📦 全曲バックアップを書き出しました');
+      });
 
       // Practice Controls
       bindClick('btn-play', () => st.playing ? stopPlay(false) : startPlay());
@@ -1931,8 +2398,25 @@
       if ($('gem-prompt-ta')) $('gem-prompt-ta').value = DEFAULT_GEM_PROMPT;
       try { const gu = localStorage.getItem(GEM_URL_KEY); if (gu && $('gem-url')) $('gem-url').value = gu; } catch (e) {}
       try { const wl = localStorage.getItem(WIDTH_KEY); if (wl && MEASURE_WIDTH_PRESETS[wl]) st.widthLevel = wl; } catch (e) {}
+      loadUpdCfg();
       bindAllEvents();
-      syncCiUI(); syncWidthUI(); updateOctUI();
+      syncCiUI(); syncWidthUI(); updateOctUI(); renderUpdateUI();
+
+      // Clean temporary reload query & detect completed update
+      try {
+        const u = new URL(location.href);
+        if (u.searchParams.has('_r') || u.searchParams.has('v')) {
+          u.searchParams.delete('_r'); u.searchParams.delete('v');
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) {}
+      try {
+        const prevV = localStorage.getItem(UPD_PREV_VER_KEY);
+        if (prevV && compareVersions(APP_VERSION, prevV) > 0) {
+          toast(`✅ v${APP_VERSION} へアップデートしました！（左上の v${APP_VERSION} から履歴を確認できます）`);
+        }
+        localStorage.setItem(UPD_PREV_VER_KEY, APP_VERSION);
+      } catch (e) {}
 
       let initSong = DEFAULT_SONG;
       const mH = String(location.hash || '').match(/#sp=([A-Za-z0-9_-]+)/);
@@ -1944,6 +2428,8 @@
       edSong = JSON.parse(JSON.stringify(initSong)); edSel = 0;
       loadSong(initSong); renderEditor(); renderLibLists();
       requestAnimationFrame(mainLoop);
+
+      if (upd.autoCheck) setTimeout(() => checkForUpdates(false), 1200);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
