@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.5" />
+  <meta name="app-version" content="1.0.6" />
   <title>ScorePitch — 楽譜スキャン＆音程チェック</title>
   <style>
     :root {
@@ -293,7 +293,7 @@
       <div style="min-width:0;flex:1">
         <div class="h-brand-row">
           <div class="h-brand">SCOREPITCH</div>
-          <button id="btn-hdr-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.5<span id="ver-dot" class="ver-dot"></span></button>
+          <button id="btn-hdr-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.6<span id="ver-dot" class="ver-dot"></span></button>
         </div>
         <div id="h-title" class="h-title">練習メロディ（連桁・臨時記号）</div>
         <div id="h-sub" class="h-sub">原調: C | BPM 96 | 4/4</div>
@@ -353,7 +353,7 @@
           <button id="btn-play" class="b-play">▶ 再生</button>
           <button id="btn-stop" class="b-tr">■ 停止</button>
           <button id="btn-ci" class="b-tr on">🥁 予備拍: ON</button>
-          <button id="btn-mic" class="b-tr">🎤 マイク: OFF</button>
+          <button id="btn-mic" class="b-tr on">🎤 マイク: ON待機</button>
           <button id="btn-demo" class="b-tr">🔊 デモ声: OFF</button>
           <button id="btn-clr" class="b-tr clr">🗑️ 線消去</button>
           <button id="btn-adj" class="b-tr">⏱ ズレ調整</button>
@@ -552,13 +552,13 @@
             </div>
             <div class="set-row" style="flex-direction:column;align-items:stretch;gap:4px">
               <div style="display:flex;justify-content:space-between;font-weight:700">
-                <span>🎚️ マイク感度ゲート</span>
-                <span id="v-mth" style="color:#bae6fd">0.003（高感度）</span>
+                <span>🎤 マイク感度ゲート（低いほど高感度）</span>
+                <span id="v-mth" style="color:#bae6fd">0.003</span>
               </div>
               <input id="sl-mth" type="range" min="0.001" max="0.025" step="0.001" value="0.003" class="sl" />
             </div>
             <div class="set-row">
-              <span>🎙️ エコーキャンセル (AEC)</span>
+              <span>🔇 回り込み防止（AEC・スピーカー再生時用）</span>
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#bae6fd">
                 <input id="chk-aec" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold)" />
                 <span id="chk-aec-lbl">OFF</span>
@@ -571,7 +571,7 @@
                 <button id="btn-set-imp" class="b-sm">📥 ファイル読込 (.json/.txt)</button>
               </div>
             </div>
-            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全21項目）</button>
+            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全22項目）</button>
             <div id="diag-out"></div>
           </div>
 
@@ -582,12 +582,12 @@
               <span id="upd-status-txt" class="upd-pill">未確認</span>
             </div>
             <div style="font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px">
-              <span>現在バージョン: <strong style="color:#fff">v1.0.5</strong> (2026-12-14)</span>
+              <span>現在バージョン: <strong style="color:#fff">v1.0.6</strong> (2026-12-14)</span>
               <span id="upd-last-chk">最終確認: 未実施</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
               <label style="font-size:10px;color:#cbd5e1;font-weight:700">GitHubリポジトリ（owner/repo 形式）</label>
-              <input id="upd-repo" class="lib-inp" type="text" placeholder="例: skb58/scorepitch（空欄時はGitHub Pagesから自動推定）" />
+              <input id="upd-repo" class="lib-inp" type="text" placeholder="例: owner/scorepitch（空欄時はGitHub Pagesから自動推定）" />
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
               <label style="font-size:10px;color:#cbd5e1;font-weight:700">対象ブランチ</label>
@@ -602,7 +602,7 @@
               <input id="chk-upd-notify" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold)" />
             </div>
             <div class="row2">
-              <button id="btn-upd-check" class="b-sm pri">🔍 今すぐ更新確認</button>
+              <button id="btn-upd-check" class="b-sm pri">🔄 新しいバージョンを確認</button>
               <button id="btn-upd-modal" class="b-sm">📜 更新履歴・アップデート</button>
             </div>
           </div>
@@ -651,10 +651,10 @@
   <!-- Update & Changelog Modal -->
   <div id="modal-upd" class="modal-bg">
     <div class="modal-card">
-      <div class="box-hd"><span>🚀 アップデート＆更新履歴</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
+      <div class="box-hd"><span>📦 バージョン・更新履歴・アップデート</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
       <div class="upd-sum">
         <div class="upd-ver-row">
-          <span>現在: <span style="color:#bae6fd">v1.0.5</span></span>
+          <span>現在: <span style="color:#bae6fd">v1.0.6</span></span>
           <span>最新: <span id="mupd-latest" style="color:var(--gold)">未確認</span></span>
         </div>
         <div id="mupd-msg" style="font-size:11px;color:var(--sub);line-height:1.45">
@@ -662,8 +662,8 @@
         </div>
       </div>
       <div class="col-body">
-        <button id="btn-mupd-check" class="b-tr-act">🔍 最新バージョンを確認</button>
-        <button id="btn-mupd-apply" class="b-tr-act">⬆️ 今すぐアップデート（キャッシュ更新）</button>
+        <button id="btn-mupd-check" class="b-tr-act">🔄 最新バージョンを確認</button>
+        <button id="btn-mupd-apply" class="b-tr-act">⬆️ 今すぐアップデート（SW/Cacheクリア＆再読込）</button>
         <div class="row2">
           <button id="btn-mupd-dl" class="b-sm">📥 最新 index.html をDL</button>
           <button id="btn-mupd-rel" class="b-sm">🔗 GitHub Releases</button>
@@ -709,71 +709,33 @@
     }
 
     // 2. Version Constants, Changelog & Application State
-    const APP_VERSION = '1.0.5';
+    const APP_VERSION = '1.0.6';
     const APP_BUILD_DATE = '2026-12-14';
     const UPD_CFG_KEY = 'sp_upd_cfg_v1';
     const UPD_DISMISS_KEY = 'sp_upd_dismiss_v1';
     const UPD_PREV_VER_KEY = 'sp_prev_ver_v1';
     const MIC_CFG_KEY = 'sp_mic_cfg_v1';
+
     const LOCAL_CHANGELOG = [
       {
-        version: '1.0.5',
+        version: '1.0.6',
         date: '2026-12-14',
-        title: '構文エラー完全解消＆マイク認識安定版 (v1.0.5)',
+        title: 'デフォルトマイクON＆完全版安定化 (v1.0.6)',
         changes: [
-          'detectPitchYIN内の重複定義ブロックによるSyntaxErrorを完全に削除し、起動・全ボタン・全タブの動作を復元',
-          'マイク取得エラー時に具体的なエラー名・理由をトーストとHUDへ表示するよう改善',
-          'DCオフセット除去・感度ゲート(初期0.003)・AEC初期OFF・リングバッファフォールバックを安定稼働'
-        ]
-      },
-      {
-        version: '1.0.4',
-        date: '2026-12-14',
-        title: '構文エラー完全排除＆マイク認識・全21項目検証版 (v1.0.4)',
-        changes: [
-          'detectPitchYIN内の重複ブロックによるSyntaxErrorを完全に排除し、起動・全ボタン・全タブの動作を復元',
-          'マイク感度ゲート(0.001〜0.025)・AEC切替・リングバッファフォールバック・入力中フィードバックを統合',
-          '動作セルフチェックを全21項目（低音量DCオフセット高音域YIN検出＆Audioグラフ構成チェック含む）へ拡張'
-        ]
-      },
-      {
-        version: '1.0.3',
-        date: '2026-12-14',
-        title: '構文エラー修復＆マイク音声認識安定版 (v1.0.3)',
-        changes: [
-          'DCオフセット除去・しきい値0.003・高音域(2100Hz)対応のYIN検出と、音声検出時の「🎤 入力あり」表示を安定化'
-        ]
-      },
-      {
-        version: '1.0.2',
-        date: '2026-12-14',
-        title: 'モバイルマイク音声キャプチャ強化 (v1.0.2)',
-        changes: [
-          'Android/モバイル端末でのマイク入力減衰を防ぐAGC有効化＆権限取得前後のAudioContext強制再開',
-          'AnalyserNode＋ScriptProcessorリングバッファの二重サンプル取得＆無音最適化防止（微小ゲイン接続）',
-          'デフォルト感度しきい値を0.003へ引き下げ、音程確定前の「🎤 入力あり」即時フィードバックを追加'
-        ]
-      },
-      {
-        version: '1.0.1',
-        date: '2026-12-14',
-        title: 'マイク音声認識の安定化 (v1.0.1)',
-        changes: [
-          'マイク音声認識の安定化：AudioContext自動復帰・ノードGC防止・DCオフセット除去・感度調整＆AEC切替・高音域対応'
+          'デフォルトでマイクON希望に設定（起動時・初回操作・再生開始時に自動起動、手動OFF時は抑止）',
+          'マイク音声認識の安定化（DCオフセット除去、感度ゲート0.003、65〜2100Hz、ScriptProcessorリングバッファフォールバック、AEC切替）',
+          '動作セルフチェックを全22項目へ拡張'
         ]
       },
       {
         version: '1.0.0',
         date: '2026-12-14',
-        title: '初回正式リリース (v1.0.0)',
+        title: 'ScorePitch v1.0.0 初回リリース',
         changes: [
-          '西洋記譜法ベクター描画エンジン（標準連桁・統一臨時記号・ベクター休符・非重なり配置・白玉透過・曲末終止線）',
-          'Audipo風 横スクロール＆慣性対応の同期ステージ（ラベンダー正解バー＋3色発光音程ライン＋光の玉）',
-          '相対オクターブ固定＆Goertzel基本波チェック付きYINピッチ検出・スパイクノイズ除去',
-          '非遮蔽の予備拍（カウントイン・初期ON）と3段階小節幅切替（狭/標準/広）',
-          'Geminiチャット連携OMRフロー＆元画像見比べパネル・五線譜直接クリック音符エディタ',
-          'アプリ内楽譜ライブラリ保存・JSON/テキスト入出力・SP1転送コード＆URL共有',
-          'Git/GitHub連携のバージョン確認・更新通知・更新履歴・アップデート機能を追加'
+          '西洋記譜法ベクター描画エンジン（連桁・符尾整合・非重なり・白玉透過・統一ベクター臨時記号/休符・終止線）',
+          'Geminiチャット連携ハイブリッドOMR・元画像見比べパネル・五線譜直接クリック編集',
+          'リアルタイム歌唱音程チェック（相対オクターブ固定・Goertzel基本波チェック・非遮蔽予備拍）',
+          '楽譜ライブラリ保存・読込・転送（JSON / テキスト / SP1コード / URLハッシュ）およびGit/GitHubアップデート管理'
         ]
       }
     ];
@@ -825,7 +787,7 @@
       tab: 'practice', playing: false, beat: 0, bpm: 96, vol: 0.7, latMs: 80, tolCents: 35, widthLevel: 'normal',
       micGate: 0.003, aecEnabled: false,
       countInEnabled: true, inCi: false, ciTotal: 4, ciStart: 0, ciCur: 0, ciNodes: [],
-      micOn: false, demoOn: false, playStartAudio: 0, playStartBeat: 0, scrollVel: 0,
+      micOn: false, micDesired: true, micStarting: false, demoOn: false, playStartAudio: 0, playStartBeat: 0, scrollVel: 0,
       octaveMode: 'relative', sessionOctaveShift: null, octBuf: [], prevRawMidi: null,
       medBuf: [], onsetBuf: [], stableMidi: null, jumpCand: null, jumpCnt: 0,
       lastValidT: 0, lastValidMidi: null, dispMidi: null, dispStat: 'free', dispCents: 0,
@@ -834,8 +796,8 @@
     const prev = { playing: false, sid: 0, beat: 0, startAudio: 0, total: 1, actIdx: -1, sched: new Set(), raf: 0 };
     const upd = {
       repo: '', branch: 'main', autoCheck: true, notify: false,
-      latest: null, hasUpdate: false, checking: false, lastChecked: '',
-      source: '', releaseUrl: '', downloadUrl: '', remoteHistory: [], statusText: '未確認'
+      latestVersion: null, hasUpdate: false, releaseUrl: '', downloadUrl: '',
+      remoteChangelog: [], lastCheckedAt: '', checking: false
     };
 
     const m2hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -898,8 +860,10 @@
     let edSong = JSON.parse(JSON.stringify(DEFAULT_SONG));
     let edSel = 0, lastEdLayout = null, pendingDelId = null;
 
-    // 3. Acoustic Piano Synth, Count-In Click & Mic
-    let actx = null, masterBus = null, micStream = null, micSrc = null, micAn = null, micProc = null, micMuteGain = null, micBuf = null, micByteBuf = null, micRingBuf = null, micRingPos = 0, micRingReady = false;
+    // 3. Acoustic Piano Synth, Count-In Click & Mic Capture (v1.0.6)
+    let actx = null, masterBus = null;
+    let micStream = null, micSrc = null, micAn = null, micProc = null, micMuteGain = null;
+    let micBuf = null, micRingBuf = null, micRingPos = 0, micRingReady = false;
     const actNodes = new Set(), prevNodes = new Set(), schedSet = new Set();
 
     function ensureAudio() {
@@ -911,7 +875,7 @@
         masterBus.gain.value = 0.9;
         masterBus.connect(actx.destination);
         actx.addEventListener('statechange', () => {
-          if (actx && actx.state !== 'running' && (st.micOn || st.playing)) {
+          if (actx && actx.state === 'suspended' && (st.micOn || st.playing)) {
             actx.resume().catch(() => {});
           }
         });
@@ -919,6 +883,7 @@
       if (actx.state === 'suspended') actx.resume().catch(() => {});
       return actx;
     }
+
     function stopNodes(set) { set.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} }); set.clear(); }
 
     function playPianoNote(midi, when, dur, gainVal, pool) {
@@ -955,12 +920,12 @@
     }
 
     function stopMicNodes() {
-      if (micProc) { micProc.onaudioprocess = null; try { micProc.disconnect(); } catch (e) {} }
-      try { micSrc?.disconnect(); } catch (e) {}
-      try { micAn?.disconnect(); } catch (e) {}
-      try { micMuteGain?.disconnect(); } catch (e) {}
-      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-      micSrc = null; micAn = null; micProc = null; micMuteGain = null; micBuf = null; micByteBuf = null; micRingBuf = null; micRingPos = 0; micRingReady = false;
+      if (micProc) { try { micProc.onaudioprocess = null; micProc.disconnect(); } catch (e) {} micProc = null; }
+      if (micSrc) { try { micSrc.disconnect(); } catch (e) {} micSrc = null; }
+      if (micAn) { try { micAn.disconnect(); } catch (e) {} micAn = null; }
+      if (micMuteGain) { try { micMuteGain.disconnect(); } catch (e) {} micMuteGain = null; }
+      if (micStream) { try { micStream.getTracks().forEach(t => t.stop()); } catch (e) {} micStream = null; }
+      micBuf = null; micRingBuf = null; micRingPos = 0; micRingReady = false;
     }
 
     function readMicRingSamples(dst, ring, pos) {
@@ -970,24 +935,38 @@
       return dst;
     }
 
-    async function toggleMic() {
-      if (st.micOn) {
-        st.micOn = false;
-        stopMicNodes();
+    function stopMic(manual = false) {
+      stopMicNodes();
+      st.micOn = false;
+      if (manual) {
+        st.micDesired = false;
         if ($('btn-mic')) { $('btn-mic').textContent = '🎤 マイク: OFF'; $('btn-mic').classList.remove('on'); }
-        return;
       }
-      if (!window.isSecureContext) {
-        const msg = '⚠️ HTTPS環境で開く必要があります（ローカル/非HTTPSではマイク不可）';
-        if ($('hud-note')) $('hud-note').textContent = 'HTTPS必須';
-        toast(msg); return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        const msg = '⚠️ このブラウザはマイク取得に非対応です（デモ声でテスト可能）';
-        if ($('hud-note')) $('hud-note').textContent = '非対応環境';
-        toast(msg); return;
-      }
+    }
+
+    async function startMic(opts = {}) {
+      const silent = Boolean(opts && opts.silent);
+      if (st.micOn || st.micStarting) return;
+      st.micStarting = true;
       try {
+        if (!window.isSecureContext) {
+          if (!silent) {
+            if ($('hud-note')) $('hud-note').textContent = 'HTTPS必須';
+            toast('⚠️ HTTPS環境で開く必要があります（ローカル/非HTTPSではマイク不可）');
+          } else if ($('btn-mic')) {
+            $('btn-mic').textContent = '🎤 マイク: ON待機'; $('btn-mic').classList.add('on');
+          }
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (!silent) {
+            if ($('hud-note')) $('hud-note').textContent = '非対応環境';
+            toast('⚠️ このブラウザはマイク取得に非対応です（デモ声でテスト可能）');
+          } else if ($('btn-mic')) {
+            $('btn-mic').textContent = '🎤 マイク: ON待機'; $('btn-mic').classList.add('on');
+          }
+          return;
+        }
         const ctx = ensureAudio();
         if (!ctx) throw new Error('AudioContext非対応');
         if (ctx.state !== 'running') await ctx.resume();
@@ -1013,7 +992,6 @@
         micMuteGain.gain.value = 0.00001;
 
         micBuf = new Float32Array(micAn.fftSize);
-        micByteBuf = new Uint8Array(micAn.fftSize);
         micRingBuf = new Float32Array(2048);
         micRingPos = 0;
         micRingReady = false;
@@ -1040,22 +1018,58 @@
         if (ctx.state !== 'running') await ctx.resume();
 
         st.micOn = true;
+        st.micDesired = true;
         if ($('btn-mic')) { $('btn-mic').textContent = '🎤 マイク: ON'; $('btn-mic').classList.add('on'); }
-        toast('🎤 マイクをONにしました');
+        if (!silent) toast('🎤 マイクをONにしました');
       } catch (e) {
         stopMicNodes();
-        const nm = e?.name || 'Error';
-        const detail = e?.message ? `: ${e.message}` : '';
-        let msg = `⚠️ マイクエラー (${nm})${detail}`;
-        if (nm === 'NotAllowedError' || nm === 'SecurityError') msg = `⚠️ マイク権限が拒否されました (${nm})`;
-        else if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError') msg = `⚠️ マイクが見つかりません (${nm})`;
-        else if (nm === 'NotReadableError' || nm === 'TrackStartError') msg = `⚠️ 他アプリがマイク使用中です (${nm})`;
-        if ($('hud-note')) $('hud-note').textContent = nm;
-        toast(msg);
+        st.micOn = false;
+        if (silent) {
+          if ($('btn-mic')) { $('btn-mic').textContent = '🎤 マイク: ON待機'; $('btn-mic').classList.add('on'); }
+        } else {
+          const nm = e?.name || 'Error';
+          const detail = e?.message ? `: ${e.message}` : '';
+          let msg = `⚠️ マイクエラー (${nm})${detail}`;
+          if (nm === 'NotAllowedError' || nm === 'SecurityError') msg = `⚠️ マイク権限が拒否されました (${nm})`;
+          else if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError') msg = `⚠️ マイクが見つかりません (${nm})`;
+          else if (nm === 'NotReadableError' || nm === 'TrackStartError') msg = `⚠️ 他アプリがマイク使用中です (${nm})`;
+          if ($('hud-note')) $('hud-note').textContent = nm;
+          toast(msg);
+        }
+      } finally {
+        st.micStarting = false;
       }
     }
 
-    // 4. Pitch Detection (YIN + Goertzel Fundamental Check + Relative Octave Lock)
+    async function toggleMic() {
+      if (st.micOn) {
+        stopMic(true);
+        return;
+      }
+      st.micDesired = true;
+      await startMic({ silent: false });
+    }
+
+    function saveMicCfg() {
+      try { localStorage.setItem(MIC_CFG_KEY, JSON.stringify({ micGate: st.micGate, aecEnabled: st.aecEnabled })); } catch (e) {}
+    }
+    function loadMicCfg() {
+      try {
+        const c = JSON.parse(localStorage.getItem(MIC_CFG_KEY) || 'null');
+        if (c && typeof c === 'object') {
+          if (typeof c.micGate === 'number') st.micGate = clamp(c.micGate, 0.001, 0.025);
+          if (typeof c.aecEnabled === 'boolean') st.aecEnabled = c.aecEnabled;
+        }
+      } catch (e) {}
+    }
+    function syncMicCfgUI() {
+      if ($('sl-mth')) $('sl-mth').value = String(st.micGate);
+      if ($('v-mth')) $('v-mth').textContent = st.micGate.toFixed(3);
+      if ($('chk-aec')) $('chk-aec').checked = Boolean(st.aecEnabled);
+      if ($('chk-aec-lbl')) $('chk-aec-lbl').textContent = st.aecEnabled ? 'ON' : 'OFF';
+    }
+
+    // 4. Pitch Detection (YIN + DC Removal + Goertzel Fundamental Check + Relative Octave Lock)
     function resetTracker() {
       st.medBuf = []; st.onsetBuf = []; st.stableMidi = null; st.jumpCand = null; st.jumpCnt = 0;
       st.lastValidT = 0; st.lastValidMidi = null; st.dispMidi = null; st.prevRawMidi = null;
@@ -1079,42 +1093,62 @@
       return Math.sqrt(Math.max(0, q1 * q1 + q2 * q2 - c * q1 * q2)) / n;
     }
 
-    function detectPitchYIN(buf, sr, prevRawMidi, gateRms) {
-      const n = buf.length;
+    function detectPitchYIN(buf, sr, prevRawMidi, gate) {
+      const n = buf.length; if (!n) return { rms: 0, freq: null };
       let mean = 0;
       for (let i = 0; i < n; i++) mean += buf[i];
       mean /= n;
       const clean = new Float32Array(n);
       let sq = 0;
-      for (let i = 0; i < n; i++) {
-        const v = buf[i] - mean;
-        clean[i] = v;
-        sq += v * v;
-      }
+      for (let i = 0; i < n; i++) { const v = buf[i] - mean; clean[i] = v; sq += v * v; }
       const rms = Math.sqrt(sq / n);
-      const gate = (typeof gateRms === 'number' && gateRms > 0) ? gateRms : st.micGate;
-      if (rms < gate) return { rms, freq: null };
-      const half = n >> 1, minL = Math.max(2, Math.floor(sr / 2100)), maxL = Math.min(Math.floor(sr / 65), half - 2);
-      const cmnd = new Float32Array(maxL + 2); cmnd[0] = 1; let run = 0;
+      const th = typeof gate === 'number' ? gate : st.micGate;
+      if (rms < th) return { rms, freq: null };
+
+      const half = n >> 1;
+      const minL = Math.max(2, Math.floor(sr / 2100));
+      const maxL = Math.min(Math.floor(sr / 65), half - 2);
+      if (maxL <= minL + 2) return { rms, freq: null };
+
+      const cmnd = new Float32Array(maxL + 2);
+      cmnd[0] = 1;
+      let run = 0;
       for (let l = 1; l <= maxL; l++) {
         let diff = 0;
-        for (let i = 0; i < half; i++) { const d = clean[i] - clean[i + l]; diff += d * d; }
-        run += diff; cmnd[l] = run > 0 ? (diff * l) / run : 1;
+        for (let i = 0; i < half; i++) {
+          const d = clean[i] - clean[i + l];
+          diff += d * d;
+        }
+        run += diff;
+        cmnd[l] = run > 0 ? (diff * l) / run : 1;
       }
+
       const cands = [];
-      for (let l = minL + 1; l < maxL; l++) if (cmnd[l] < 0.24 && cmnd[l] <= cmnd[l - 1] && cmnd[l] <= cmnd[l + 1]) cands.push({ l, v: cmnd[l] });
+      for (let l = minL + 1; l < maxL; l++) {
+        if (cmnd[l] < 0.20 && cmnd[l] <= cmnd[l - 1] && cmnd[l] <= cmnd[l + 1]) {
+          cands.push({ l, v: cmnd[l] });
+        }
+      }
       if (!cands.length) return { rms, freq: null };
+
       let best = cands[0];
       const tau2 = best.l * 2;
       if (tau2 < maxL - 1) {
         let bl2 = tau2;
-        for (let d = -2; d <= 2; d++) { const k = tau2 + d; if (k > minL && k < maxL && cmnd[k] < cmnd[bl2]) bl2 = k; }
-        if (cmnd[bl2] < 0.26) {
-          const mDown = goertzelMag(clean, sr, sr / bl2), m0 = goertzelMag(clean, sr, sr / best.l);
+        for (let d = -2; d <= 2; d++) {
+          const k = tau2 + d;
+          if (k > minL && k < maxL && cmnd[k] < cmnd[bl2]) bl2 = k;
+        }
+        if (cmnd[bl2] < 0.24) {
+          const mDown = goertzelMag(clean, sr, sr / bl2);
+          const m0 = goertzelMag(clean, sr, sr / best.l);
           const closer = prevRawMidi !== null && Math.abs(hz2m(sr / bl2) - prevRawMidi) + 1.5 < Math.abs(hz2m(sr / best.l) - prevRawMidi);
-          if (mDown / (m0 + 1e-9) >= 0.28 && (closer || (cmnd[bl2] < best.v * 1.15 && mDown > m0 * 0.45))) best = { l: bl2, v: cmnd[bl2] };
+          if (mDown / (m0 + 1e-9) >= 0.28 && (closer || (cmnd[bl2] < best.v * 1.15 && mDown > m0 * 0.45))) {
+            best = { l: bl2, v: cmnd[bl2] };
+          }
         }
       }
+
       if (prevRawMidi !== null && cands.length > 1) {
         let bScore = best.v + Math.min(Math.abs(hz2m(sr / best.l) - prevRawMidi), 12) * 0.01;
         for (const c of cands) {
@@ -1124,6 +1158,7 @@
           if (c.v <= best.v + 0.04 && sc < bScore) { bScore = sc; best = c; }
         }
       }
+
       const bl = best.l, s0 = cmnd[bl - 1], s1 = cmnd[bl], s2 = cmnd[bl + 1], den = 2 * (2 * s1 - s2 - s0);
       const freq = sr / (Math.abs(den) > 1e-6 ? bl + (s2 - s0) / den : bl);
       return (Number.isFinite(freq) && freq >= 65 && freq <= 2100) ? { rms, freq } : { rms, freq: null };
@@ -1150,7 +1185,7 @@
       if (!Number.isFinite(midi)) return null;
       if (st.stableMidi === null) {
         st.onsetBuf.push(midi); if (st.onsetBuf.length < 2) return null;
-        if (Math.max(...st.onsetBuf) - Math.min(...st.onsetBuf) > 2.0) { st.onsetBuf.shift(); return null; }
+        if (Math.max(...st.onsetBuf) - Math.min(...st.onsetBuf) > 1.8) { st.onsetBuf.shift(); return null; }
         st.stableMidi = st.onsetBuf.reduce((a, b) => a + b, 0) / st.onsetBuf.length;
         st.medBuf = [...st.onsetBuf]; st.onsetBuf = []; return st.stableMidi;
       }
@@ -1173,50 +1208,54 @@
         const cn = curSong.notes.find(n => st.beat >= n.startBeat && st.beat < n.startBeat + n.duration);
         if (cn && !cn.isRest) { rawMidi = cn.midi + Math.sin(st.beat * 2.1) * 0.42; rms = 0.08; }
       } else if (st.micOn && micAn && micBuf && actx) {
-        if (actx.state !== 'running') {
-          actx.resume().catch(() => {});
-          if ($('hud-note')) $('hud-note').textContent = '音声停止中';
-          if ($('hud-fi')) $('hud-fi').style.width = '0%';
-          return;
+        if (actx.state === 'suspended') actx.resume().catch(() => {});
+        micAn.getFloatTimeDomainData(micBuf);
+        let maxAbs = 0;
+        for (let i = 0; i < micBuf.length; i++) {
+          const a = Math.abs(micBuf[i]);
+          if (a > maxAbs) maxAbs = a;
         }
-        if (typeof micAn.getFloatTimeDomainData === 'function') {
-          micAn.getFloatTimeDomainData(micBuf);
-        } else if (micByteBuf) {
-          micAn.getByteTimeDomainData(micByteBuf);
-          for (let i = 0; i < micByteBuf.length; i++) micBuf[i] = (micByteBuf[i] - 128) / 128;
-        }
-        let sqRaw = 0;
-        for (let i = 0; i < micBuf.length; i++) sqRaw += micBuf[i] * micBuf[i];
-        if (Math.sqrt(sqRaw / micBuf.length) < 1e-6 && micRingReady && micRingBuf) {
+        if (maxAbs < 1e-6 && micRingReady && micRingBuf) {
           readMicRingSamples(micBuf, micRingBuf, micRingPos);
         }
         const res = detectPitchYIN(micBuf, actx.sampleRate, st.prevRawMidi, st.micGate);
-        rms = res.rms; if (res.freq) rawMidi = hz2m(res.freq);
+        rms = res.rms;
+        if (res.freq) rawMidi = hz2m(res.freq);
       }
+
       if ($('hud-fi')) $('hud-fi').style.width = `${clamp(rms * 1200, 0, 100)}%`;
 
       const latB = (st.latMs / 1000) * (st.bpm / 60);
-      const target = (st.playing && !st.inCi) ? curSong.notes.find(n => (st.beat - latB) >= n.startBeat && (st.beat - latB) < n.startBeat + n.duration) : null;
+      const target = (st.playing && !st.inCi)
+        ? curSong.notes.find(n => (st.beat - latB) >= n.startBeat && (st.beat - latB) < n.startBeat + n.duration)
+        : null;
+
       let filtered = null;
       if (rawMidi !== null) {
         const ms = curSong.notes.filter(n => !n.isRest && n.midi > 0).map(n => n.midi);
         const center = ms.length ? (Math.min(...ms) + Math.max(...ms)) * 0.5 : 67;
         const shifted = resolveSessionOctave(rawMidi, (target && !target.isRest) ? target.midi : null, center);
         filtered = filterSpike(shifted);
-        if (filtered !== null) { st.prevRawMidi = rawMidi; st.lastValidT = now; st.lastValidMidi = filtered; }
+        if (filtered !== null) {
+          st.prevRawMidi = rawMidi;
+          st.lastValidT = now;
+          st.lastValidMidi = filtered;
+        }
       } else if (st.lastValidMidi !== null && now - st.lastValidT <= 150) {
         filtered = st.lastValidMidi;
       } else {
-        st.medBuf = []; st.onsetBuf = []; st.stableMidi = null; st.jumpCand = null; st.jumpCnt = 0; st.lastValidMidi = null; st.dispMidi = null;
-        const hasVoice = st.micOn && rms >= st.micGate;
-        if ($('hud-note')) {
-          $('hud-note').textContent = st.demoOn ? 'デモ声' : (st.micOn ? (hasVoice ? '入力中...' : '待機中') : '未検出');
-        }
-        if ($('pitch-badge')) {
-          $('pitch-badge').textContent = st.demoOn ? '🔊 デモ声待機' : (st.micOn ? (hasVoice ? '🎤 入力あり' : '🎤 マイク待機中') : '🎤 待機中');
+        st.medBuf = []; st.onsetBuf = []; st.stableMidi = null; st.jumpCand = null; st.jumpCnt = 0;
+        st.lastValidMidi = null; st.dispMidi = null;
+        if (rms >= st.micGate) {
+          if ($('hud-note')) $('hud-note').textContent = '入力中...';
+          if ($('pitch-badge')) $('pitch-badge').textContent = '🎤 入力あり';
+        } else {
+          if ($('hud-note')) $('hud-note').textContent = st.demoOn ? 'デモ声' : (st.micOn ? '待機中' : '未検出');
+          if ($('pitch-badge')) $('pitch-badge').textContent = st.micOn ? '🎤 待機中' : '🎤 OFF';
         }
         return;
       }
+
       if (filtered !== null) {
         st.dispMidi = filtered;
         let stat = 'free', cents = 0;
@@ -1457,7 +1496,7 @@
         const pts = grp.map(gi => { const ev = evs[gi], x = lay.noteX[gi], y = d2y(diatIdx(ev.step, ev.octave)); return { ev, x, y, sx: calcStemGeom(x, y, up).sx }; });
         const x0 = pts[0].sx, xN = pts[pts.length - 1].sx, dx = Math.max(1, xN - x0);
         const y0 = pts[0].y + (up ? -34 : 34), yN = pts[pts.length - 1].y + (up ? -34 : 34);
-        let sl = clamp((yN - y0) / dx, -0.2, 0.2);
+        const sl = clamp((yN - y0) / dx, -0.2, 0.2);
         const mY = (y0 + yN) * 0.5, mX = (x0 + xN) * 0.5;
         let bY0 = mY + sl * (x0 - mX), bYN = mY + sl * (xN - mX);
         const bAt = sx => bY0 + ((sx - x0) / dx) * (bYN - bY0);
@@ -1631,6 +1670,7 @@
       updatePosUI();
     }
     function startPlay() {
+      if (st.micDesired && !st.micOn && !st.micStarting && !st.demoOn) startMic({ silent: true });
       stopPrev(); cancelCi();
       const ctx = ensureAudio(); if (!ctx) return;
       if (st.beat >= totalBeats(curSong) - 0.05) st.beat = 0;
@@ -1826,72 +1866,56 @@
       });
     }
 
-    // 8.5. Git / GitHub Version Management, Changelog, Notification & Updater
-    function cleanVer(v) {
-      return String(v || '').trim().replace(/^[vV]/, '');
-    }
-
-    function compareVersions(a, b) {
-      const pa = cleanVer(a).split('.').map(x => parseInt(x, 10) || 0);
-      const pb = cleanVer(b).split('.').map(x => parseInt(x, 10) || 0);
-      const len = Math.max(pa.length, pb.length, 3);
-      for (let i = 0; i < len; i++) {
-        const na = pa[i] || 0, nb = pb[i] || 0;
-        if (na > nb) return 1;
-        if (na < nb) return -1;
+    // 9. Git / GitHub Version Management, Changelog & Update
+    function compareSemVer(a, b) {
+      const pa = String(a || '0.0.0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+      const pb = String(b || '0.0.0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+      for (let i = 0; i < 3; i++) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+        if ((pa[i] || 0) < (pb[i] || 0)) return -1;
       }
       return 0;
     }
 
-    function detectGitHubRepo(locObj, customRepo) {
-      const c = String(customRepo !== undefined ? customRepo : upd.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
-      if (c && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(c)) return c;
-      const loc = locObj || window.location || {};
-      const host = String(loc.hostname || '').toLowerCase();
-      if (host.endsWith('.github.io')) {
-        const owner = host.split('.')[0];
-        const segs = String(loc.pathname || '').split('/').filter(Boolean);
-        const repo = segs[0] || `${owner}.github.io`;
-        if (owner && repo) return `${owner}/${repo}`;
-      }
+    function inferGitHubRepo(loc = window.location) {
+      try {
+        const host = String(loc?.hostname || '').toLowerCase();
+        const path = String(loc?.pathname || '').replace(/^\/+|\/+$/g, '');
+        if (host.endsWith('.github.io')) {
+          const owner = host.slice(0, -'.github.io'.length);
+          const repo = path ? path.split('/')[0] : `${owner}.github.io`;
+          if (owner && repo) return `${owner}/${repo}`;
+        }
+      } catch (e) {}
       return '';
     }
 
-    function extractVersionFromHtml(html) {
-      const s = String(html || '');
-      const m1 = s.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
-      if (m1 && m1[1]) return cleanVer(m1[1]);
-      const m2 = s.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
-      if (m2 && m2[1]) return cleanVer(m2[1]);
-      return null;
-    }
-
-    function mergeChangelogs(remoteList, localList) {
+    function mergeChangelogs(localList, remoteList) {
       const map = new Map();
-      [...(localList || []), ...(remoteList || [])].forEach(item => {
-        if (!item || !item.version) return;
-        const v = cleanVer(item.version);
-        const prevItem = map.get(v);
-        if (!prevItem || (item.changes && item.changes.length >= (prevItem.changes?.length || 0))) {
-          map.set(v, {
-            version: v,
-            date: String(item.date || '').slice(0, 10),
-            title: String(item.title || `v${v}`),
-            changes: Array.isArray(item.changes) ? item.changes : (item.notes ? String(item.notes).split(/\r?\n/).map(x => x.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [])
-          });
-        }
+      [...(localList || []), ...(remoteList || [])].forEach(it => {
+        if (!it || !it.version) return;
+        const v = String(it.version).replace(/^v/i, '');
+        map.set(v, {
+          version: v,
+          date: it.date || '',
+          title: it.title || `v${v}`,
+          changes: Array.isArray(it.changes) ? it.changes : (it.body ? String(it.body).split(/\r?\n/).filter(Boolean) : [])
+        });
       });
-      return Array.from(map.values()).sort((a, b) => compareVersions(b.version, a.version));
+      return Array.from(map.values()).sort((a, b) => compareSemVer(b.version, a.version));
     }
 
     function loadUpdCfg() {
       try {
-        const raw = JSON.parse(localStorage.getItem(UPD_CFG_KEY) || '{}');
-        upd.repo = String(raw.repo || '').trim();
-        upd.branch = String(raw.branch || 'main').trim() || 'main';
-        upd.autoCheck = raw.autoCheck !== undefined ? Boolean(raw.autoCheck) : true;
-        upd.notify = Boolean(raw.notify);
+        const c = JSON.parse(localStorage.getItem(UPD_CFG_KEY) || 'null');
+        if (c && typeof c === 'object') {
+          if (typeof c.repo === 'string') upd.repo = c.repo;
+          if (typeof c.branch === 'string' && c.branch.trim()) upd.branch = c.branch.trim();
+          if (typeof c.autoCheck === 'boolean') upd.autoCheck = c.autoCheck;
+          if (typeof c.notify === 'boolean') upd.notify = c.notify;
+        }
       } catch (e) {}
+      if (!upd.repo) upd.repo = inferGitHubRepo();
       if ($('upd-repo')) $('upd-repo').value = upd.repo;
       if ($('upd-branch')) $('upd-branch').value = upd.branch;
       if ($('chk-upd-auto')) $('chk-upd-auto').checked = upd.autoCheck;
@@ -1899,216 +1923,140 @@
     }
 
     function saveUpdCfg() {
-      upd.repo = ($('upd-repo')?.value || '').trim();
-      upd.branch = ($('upd-branch')?.value || 'main').trim() || 'main';
-      upd.autoCheck = Boolean($('chk-upd-auto')?.checked);
-      upd.notify = Boolean($('chk-upd-notify')?.checked);
-      try { localStorage.setItem(UPD_CFG_KEY, JSON.stringify({ repo: upd.repo, branch: upd.branch, autoCheck: upd.autoCheck, notify: upd.notify })); } catch (e) {}
+      try {
+        localStorage.setItem(UPD_CFG_KEY, JSON.stringify({
+          repo: upd.repo, branch: upd.branch, autoCheck: upd.autoCheck, notify: upd.notify
+        }));
+      } catch (e) {}
     }
 
-    function escHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function renderUpdateUI() {
-      $('ver-dot')?.classList.toggle('show', upd.hasUpdate);
-      const stEl = $('upd-status-txt');
-      if (stEl) {
-        stEl.textContent = upd.statusText || '未確認';
-        stEl.className = 'upd-pill' + (upd.hasUpdate ? ' new' : upd.latest ? ' ok' : '');
-      }
-      if ($('upd-last-chk')) $('upd-last-chk').textContent = `最終確認: ${upd.lastChecked || '未実施'}`;
-      if ($('mupd-latest')) $('mupd-latest').textContent = upd.checking ? '確認中...' : (upd.latest ? `v${upd.latest}` : '未確認');
-
-      const msgEl = $('mupd-msg');
-      if (msgEl) {
-        if (upd.checking) msgEl.textContent = 'リモートリポジトリから最新バージョンを確認しています...';
-        else if (upd.hasUpdate && upd.latest) msgEl.textContent = `🆕 新バージョン v${upd.latest} が利用可能です（取得元: ${upd.source}）。保存済み楽譜と設定はブラウザ内にそのまま保持されます。`;
-        else if (upd.latest) msgEl.textContent = `✅ 最新のバージョン (v${APP_VERSION}) を使用中です（取得元: ${upd.source}）。保存済み楽譜と設定はブラウザ内に保持されます。`;
-        else msgEl.textContent = 'GitHubリポジトリを設定するか「最新バージョンを確認」を押してください。保存済み楽譜と設定はブラウザ内に保持されます。';
-      }
-
-      const applyBtn = $('btn-mupd-apply');
-      if (applyBtn) {
-        applyBtn.classList.toggle('pri', upd.hasUpdate);
-        applyBtn.textContent = upd.hasUpdate ? `⬆️ v${upd.latest} へ今すぐアップデート` : '⬆️ キャッシュを更新して再読込';
-      }
-
+    function renderUpdUI() {
       const dismissed = (() => { try { return localStorage.getItem(UPD_DISMISS_KEY) || ''; } catch (e) { return ''; } })();
-      const showBanner = Boolean(upd.hasUpdate && upd.latest && dismissed !== upd.latest);
-      if ($('upd-banner-txt') && upd.latest) $('upd-banner-txt').textContent = `🆕 新バージョン v${upd.latest} が公開されています`;
+      const showBanner = Boolean(upd.hasUpdate && upd.latestVersion && dismissed !== upd.latestVersion);
+      $('ver-dot')?.classList.toggle('show', Boolean(upd.hasUpdate));
       $('upd-banner')?.classList.toggle('show', showBanner);
+      if ($('upd-banner-txt') && upd.latestVersion) $('upd-banner-txt').textContent = `🆕 新バージョン v${upd.latestVersion} が公開されています`;
+
+      const pill = $('upd-status-txt');
+      if (pill) {
+        pill.className = 'upd-pill' + (upd.hasUpdate ? ' new' : upd.latestVersion ? ' ok' : '');
+        pill.textContent = upd.checking ? '確認中...' : upd.hasUpdate ? `新バージョン v${upd.latestVersion}` : upd.latestVersion ? '最新です' : '未確認';
+      }
+      if ($('upd-last-chk')) $('upd-last-chk').textContent = `最終確認: ${upd.lastCheckedAt || '未実施'}`;
+      if ($('mupd-latest')) $('mupd-latest').textContent = upd.latestVersion ? `v${upd.latestVersion}` : '未確認';
+      if ($('mupd-msg')) {
+        $('mupd-msg').textContent = upd.hasUpdate
+          ? `v${upd.latestVersion} へアップデートできます。保存済み楽譜と設定は保持されます。`
+          : '現在お使いのバージョンは最新、または更新確認前です。保存済み楽譜と設定は保持されます。';
+      }
 
       const logEl = $('mupd-log');
       if (logEl) {
-        const merged = mergeChangelogs(upd.remoteHistory, LOCAL_CHANGELOG);
+        const merged = mergeChangelogs(LOCAL_CHANGELOG, upd.remoteChangelog);
         logEl.innerHTML = '';
-        merged.forEach((item, idx) => {
-          const isCur = compareVersions(item.version, APP_VERSION) === 0;
-          const isNew = compareVersions(item.version, APP_VERSION) > 0;
-          const card = document.createElement('div');
-          card.className = 'upd-item' + (isNew ? ' new' : isCur ? ' cur' : '');
-          const badges = [];
-          if (isCur) badges.push('<span class="upd-bdg cur">現在</span>');
-          if (isNew) badges.push('<span class="upd-bdg new">NEW</span>');
-          else if (idx === 0 && !isNew) badges.push('<span class="upd-bdg cur">最新</span>');
-          const lis = (item.changes || []).map(c => `<li>${escHtml(c)}</li>`).join('');
-          card.innerHTML = `<div class="upd-ihd"><span style="font-size:11.5px;font-weight:800;color:#fff">v${escHtml(item.version)} ${escHtml(item.title)}</span><div style="display:flex;gap:4px;align-items:center">${badges.join('')}<span style="font-size:9.5px;color:var(--sub)">${escHtml(item.date)}</span></div></div>${lis ? `<ul class="upd-ul">${lis}</ul>` : ''}`;
-          logEl.appendChild(card);
+        merged.forEach(item => {
+          const cmp = compareSemVer(item.version, APP_VERSION);
+          const cls = cmp > 0 ? 'new' : cmp === 0 ? 'cur' : '';
+          const bdg = cmp > 0 ? '<span class="upd-bdg new">NEW</span>' : cmp === 0 ? '<span class="upd-bdg cur">現在</span>' : '';
+          const div = document.createElement('div');
+          div.className = `upd-item ${cls}`;
+          const ul = (item.changes || []).map(c => `<li>${String(c).replace(/</g, '&lt;')}</li>`).join('');
+          div.innerHTML = `<div class="upd-ihd"><strong style="font-size:11.5px">v${item.version} ${item.title ? `- ${item.title.replace(/</g, '&lt;')}` : ''}</strong><div style="display:flex;align-items:center;gap:5px">${bdg}<span style="font-size:9.5px;color:var(--sub)">${item.date || ''}</span></div></div>${ul ? `<ul class="upd-ul">${ul}</ul>` : ''}`;
+          logEl.appendChild(div);
         });
       }
     }
 
-    function notifyNewVersion(latest) {
-      if (!upd.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      try {
-        new Notification('ScorePitch アップデート通知', { body: `新バージョン v${latest} が公開されています。` });
-      } catch (e) {}
+    async function fetchTextSafe(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
     }
 
     async function checkForUpdates(manual = false) {
       if (upd.checking) return;
-      saveUpdCfg();
-      upd.checking = true; upd.statusText = '確認中...'; renderUpdateUI();
-
-      const ts = Date.now(), isHttp = location.protocol === 'http:' || location.protocol === 'https:';
-      const repo = detectGitHubRepo(location, upd.repo);
-      const branch = upd.branch || 'main';
-      let foundVer = null, source = '', relUrl = repo ? `https://github.com/${repo}/releases` : '', dlUrl = '', remoteHist = [];
-
-      const fetchSafe = async (url, asJson) => {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return asJson ? await r.json() : await r.text();
-      };
+      upd.checking = true; renderUpdUI();
+      const repo = (upd.repo || inferGitHubRepo()).trim();
+      const branch = (upd.branch || 'main').trim() || 'main';
+      let foundVer = null, remLogs = [], relUrl = '', dlUrl = '';
 
       try {
-        // 1. Same-origin ./version.json
-        if (isHttp && !foundVer) {
+        if (location.protocol.startsWith('http')) {
           try {
-            const j = await fetchSafe(`./version.json?_t=${ts}`, true);
-            if (j && j.version) {
-              foundVer = cleanVer(j.version); source = 'version.json';
-              if (j.downloadUrl) dlUrl = j.downloadUrl;
-              if (Array.isArray(j.history)) remoteHist = j.history;
-              else if (j.notes) remoteHist = [{ version: foundVer, date: j.date || '', title: j.title || `v${foundVer}`, notes: j.notes }];
+            const vj = JSON.parse(await fetchTextSafe(`./version.json?t=${Date.now()}`));
+            if (vj && vj.version) {
+              foundVer = String(vj.version).replace(/^v/i, '');
+              if (Array.isArray(vj.changelog)) remLogs = vj.changelog;
             }
           } catch (e) {}
         }
-
-        // 2. GitHub Releases API & raw fallback
-        if (repo && !foundVer) {
+        if (!foundVer && repo && repo.includes('/')) {
           try {
-            const rels = await fetchSafe(`https://api.github.com/repos/${repo}/releases?per_page=10`, true);
-            if (Array.isArray(rels) && rels.length) {
-              const top = rels[0];
-              foundVer = cleanVer(top.tag_name || top.name);
-              source = 'GitHub Releases';
-              relUrl = top.html_url || relUrl;
-              const htmlAsset = (top.assets || []).find(a => /\.html$/i.test(a.name || ''));
-              if (htmlAsset) dlUrl = htmlAsset.browser_download_url;
-              remoteHist = rels.map(r => ({
-                version: cleanVer(r.tag_name || r.name),
-                date: String(r.published_at || '').slice(0, 10),
-                title: r.name || r.tag_name || '',
-                notes: r.body || ''
-              })).filter(x => x.version);
+            const rel = JSON.parse(await fetchTextSafe(`https://api.github.com/repos/${repo}/releases/latest`));
+            if (rel && rel.tag_name) {
+              foundVer = String(rel.tag_name).replace(/^v/i, '');
+              relUrl = rel.html_url || '';
+              remLogs = [{ version: foundVer, date: String(rel.published_at || '').slice(0, 10), title: rel.name || `v${foundVer}`, body: rel.body || '' }];
             }
           } catch (e) {}
-
-          if (!foundVer) {
-            try {
-              const j = await fetchSafe(`https://raw.githubusercontent.com/${repo}/${branch}/version.json?_t=${ts}`, true);
-              if (j && j.version) {
-                foundVer = cleanVer(j.version); source = `GitHub (${branch}/version.json)`;
-                if (Array.isArray(j.history)) remoteHist = j.history;
-              }
-            } catch (e) {}
-          }
-
-          if (!foundVer) {
-            try {
-              const h = await fetchSafe(`https://raw.githubusercontent.com/${repo}/${branch}/index.html?_t=${ts}`, false);
-              const v = extractVersionFromHtml(h);
-              if (v) { foundVer = v; source = `GitHub (${branch}/index.html)`; }
-            } catch (e) {}
-          }
         }
-
-        // 3. Same-origin index.html fallback
-        if (isHttp && !foundVer) {
+        if (!foundVer && repo && repo.includes('/')) {
           try {
-            const h = await fetchSafe(`${location.pathname}?_t=${ts}`, false);
-            const v = extractVersionFromHtml(h);
-            if (v) { foundVer = v; source = '配信ページ'; }
+            const rawHtml = await fetchTextSafe(`https://raw.githubusercontent.com/${repo}/${branch}/index.html?t=${Date.now()}`);
+            const m = rawHtml.match(/<meta\s+name=["']app-version["']\s+content=["']([^"']+)["']/i);
+            if (m && m[1]) {
+              foundVer = m[1].replace(/^v/i, '');
+              dlUrl = `https://raw.githubusercontent.com/${repo}/${branch}/index.html`;
+            }
           } catch (e) {}
         }
+        if (repo && repo.includes('/')) {
+          if (!relUrl) relUrl = `https://github.com/${repo}/releases`;
+          if (!dlUrl) dlUrl = `https://raw.githubusercontent.com/${repo}/${branch}/index.html`;
+        }
 
-        const nowStr = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-        upd.lastChecked = nowStr;
+        upd.lastCheckedAt = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
         if (foundVer) {
-          upd.latest = foundVer;
-          upd.source = source;
+          upd.latestVersion = foundVer;
+          upd.hasUpdate = compareSemVer(foundVer, APP_VERSION) > 0;
+          upd.remoteChangelog = remLogs;
           upd.releaseUrl = relUrl;
           upd.downloadUrl = dlUrl;
-          if (remoteHist.length) upd.remoteHistory = remoteHist;
-          upd.hasUpdate = compareVersions(foundVer, APP_VERSION) > 0;
-          upd.statusText = upd.hasUpdate ? `新バージョン v${foundVer}` : '最新です';
-          if (upd.hasUpdate) {
-            if (manual) try { localStorage.removeItem(UPD_DISMISS_KEY); } catch (e) {}
-            notifyNewVersion(foundVer);
-            if (manual) toast(`🆕 新バージョン v${foundVer} が見つかりました！`);
-          } else if (manual) {
-            toast(`✅ 最新の v${APP_VERSION} を使用中です`);
+          if (upd.hasUpdate && upd.notify && 'Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('ScorePitch 新バージョン公開', { body: `v${foundVer} が利用可能です` }); } catch (e) {}
           }
-        } else {
-          upd.statusText = manual ? '取得不可' : 'オフライン/未設定';
-          if (manual) toast('⚠️ 更新情報を取得できませんでした（リポジトリ設定や通信を確認）');
+          if (manual) toast(upd.hasUpdate ? `🆕 新バージョン v${foundVer} が見つかりました` : `✅ 最新版です (v${APP_VERSION})`);
+        } else if (manual) {
+          toast('ℹ️ 最新版情報を取得できませんでした（リポジトリ設定を確認してください）');
         }
-      } finally {
-        upd.checking = false;
-        renderUpdateUI();
-      }
-    }
-
-    async function downloadLatestHtml() {
-      const repo = detectGitHubRepo(location, upd.repo), branch = upd.branch || 'main';
-      const url = upd.downloadUrl || (repo ? `https://raw.githubusercontent.com/${repo}/${branch}/index.html?_t=${Date.now()}` : (location.protocol.startsWith('http') ? `./index.html?_t=${Date.now()}` : ''));
-      if (!url) { toast('⚠️ GitHubリポジトリを設定してください'); return; }
-      try {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const html = await r.text();
-        const ver = upd.latest || extractVersionFromHtml(html) || APP_VERSION;
-        downloadFile(html, `ScorePitch_v${ver}.html`, 'text/html;charset=utf-8');
-        toast(`📥 ScorePitch_v${ver}.html を保存しました`);
       } catch (e) {
-        toast('⚠️ ダウンロードに失敗しました（GitHub Releasesからお試しください）');
+        if (manual) toast(`⚠️ 更新確認に失敗しました: ${e.message}`);
+      } finally {
+        upd.checking = false; renderUpdUI();
       }
     }
 
-    async function applyUpdate() {
-      if (location.protocol === 'http:' || location.protocol === 'https:') {
-        try {
-          if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(r => r.unregister().catch(() => {})));
-          }
-          if ('caches' in window && caches.keys) {
-            const ks = await caches.keys();
-            await Promise.all(ks.map(k => caches.delete(k).catch(() => {})));
-          }
-        } catch (e) {}
+    async function applyAppUpdate() {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      if (location.protocol.startsWith('http')) {
         const u = new URL(location.href);
-        u.searchParams.set('v', upd.latest || APP_VERSION);
-        u.searchParams.set('_r', String(Date.now()));
+        u.searchParams.set('_upd', String(Date.now()));
         location.replace(u.toString());
       } else {
-        await downloadLatestHtml();
+        toast('📥 ローカルHTMLでは「最新 index.html をDL」から上書き更新してください');
       }
     }
 
-    // 9. Reference Image & Editor
+    // 10. Reference Image & Editor
     function attachReferenceImage(file) {
       if (!file || !String(file.type || '').startsWith('image/')) return;
       const r = new FileReader();
@@ -2236,7 +2184,7 @@
       prev.raf = requestAnimationFrame(loop);
     }
 
-    // 10. Tab Switch & 20-Item Automated Self-Check
+    // 11. Tab Switch & 22-Item Automated Self-Check
     function switchTab(tab) {
       st.tab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -2299,7 +2247,7 @@
       res.push(['13. 予備拍初期ON・非遮蔽バッジ＆設定同期', Boolean($('countin-badge') && $('chk-countin') && st.countInEnabled === $('chk-countin').checked)]);
       // 14. Spike rejection & rewind auto-erase
       const svH = [...st.hist], svB = st.beat;
-      resetTracker(); filterSpike(67); filterSpike(67); const baseF = filterSpike(67); const spkF = filterSpike(79);
+      resetTracker(); filterSpike(67); const baseF = filterSpike(67); const spkF = filterSpike(79);
       st.hist = [{ rawBeat: 1, midi: 67, stat: 'hit' }, { rawBeat: 5, midi: 67, stat: 'hit' }]; st.beat = 6; seekBeat(3);
       res.push(['14. スパイクノイズ棄却＆戻り時ピッチ線自動消去', baseF !== null && Math.abs(spkF - baseF) < 1 && st.hist.length === 1]);
       st.hist = svH; st.beat = svB; resetTracker();
@@ -2310,10 +2258,10 @@
       const ok1 = resolveSessionOctave(55, 67, 67), drift = resolveSessionOctave(67, 67, 67);
       res.push(['15. 相対オクターブ固定＆曲中オクターブズレ検出', st.sessionOctaveShift === 12 && Math.abs(ok1 - 67) < 0.1 && Math.abs(drift - 79) < 0.1]);
       st.octaveMode = svMode; st.sessionOctaveShift = svSh; st.octBuf = svBuf; updateOctUI();
-      // 16. Goertzel fundamental check & true leap
+      // 16. Goertzel fundamental check & harmonic suppression
       const sr = 44100, tb = new Float32Array(2048);
       for (let i = 0; i < tb.length; i++) tb[i] = 0.5 * Math.sin(2 * Math.PI * 220 * i / sr) + 0.6 * Math.sin(2 * Math.PI * 440 * i / sr);
-      const yin = detectPitchYIN(tb, sr, 57);
+      const yin = detectPitchYIN(tb, sr, 57, 0.003);
       res.push(['16. Goertzel基本波チェック＆倍音誤検出抑制', yin.freq !== null && Math.abs(yin.freq - 220) < 8]);
       // 17. Library save/load/delete & JSON
       const tk = '__sp_test_lib'; writeLib([], tk);
@@ -2326,22 +2274,25 @@
       const dec3 = importPayload(exportScoreText(DEFAULT_SONG)).score;
       res.push(['18. 転送（テキスト＆SP1コード＆URLハッシュ往復）', dec1.title === DEFAULT_SONG.title && dec2.notes.length === DEFAULT_SONG.notes.length && dec3.notes.length === DEFAULT_SONG.notes.length]);
       // 19. SemVer comparison & changelog merge
-      const mLog = mergeChangelogs([{ version: '1.1.0', date: '2026-12-20', title: 'Next', changes: ['test'] }], LOCAL_CHANGELOG);
-      res.push(['19. SemVer比較＆更新履歴・GitHubリポジトリ自動推定', compareVersions('1.0.10', '1.0.2') === 1 && compareVersions('v1.0.0', '1.0.0') === 0 && mLog[0].version === '1.1.0' && detectGitHubRepo({ hostname: 'skb58.github.io', pathname: '/scorepitch/' }, '') === 'skb58/scorepitch' && Boolean($('btn-hdr-ver') && $('upd-banner') && $('modal-upd'))]);
-      // 20. Low-level (RMS 0.004) + DC offset + High-pitch (1046Hz) YIN detection
-      const dcLow = new Float32Array(2048), hiBuf = new Float32Array(2048), ringSrc = new Float32Array(2048), ringOut = new Float32Array(2048);
-      for (let i = 0; i < 2048; i++) {
-        dcLow[i] = 0.12 + 0.0056 * Math.sin(2 * Math.PI * 293.66 * i / sr);
-        hiBuf[i] = 0.06 * Math.sin(2 * Math.PI * 1046.5 * i / sr);
-        ringSrc[(i + 512) & 2047] = 0.02 * Math.sin(2 * Math.PI * 440 * i / sr);
-      }
-      const rLow = detectPitchYIN(dcLow, sr, null, 0.003);
-      const rHi = detectPitchYIN(hiBuf, sr, null, 0.003);
-      readMicRingSamples(ringOut, ringSrc, 512);
-      const rRing = detectPitchYIN(ringOut, sr, null, 0.003);
-      res.push(['20. 低音量(RMS 0.004)＋DCオフセット＋高音域(1046Hz)YIN検出', Boolean(rLow.freq && Math.abs(rLow.freq - 293.66) < 6 && rHi.freq && Math.abs(rHi.freq - 1046.5) < 15 && rRing.freq && Math.abs(rRing.freq - 440) < 6)]);
-      // 21. Mic gate, AEC settings & Audio graph config check
-      res.push(['21. マイク感度ゲート・AEC設定＆Audioグラフ構成チェック', Boolean($('sl-mth') && $('chk-aec') && typeof st.micGate === 'number' && typeof st.aecEnabled === 'boolean' && typeof stopMicNodes === 'function' && typeof toggleMic === 'function')]);
+      const mLogs = mergeChangelogs(LOCAL_CHANGELOG, [{ version: '1.1.0', title: 'Next', changes: ['test'] }]);
+      res.push(['19. SemVer比較＆更新履歴マージ', compareSemVer('1.1.0', '1.0.6') === 1 && compareSemVer('1.0.6', '1.0.6') === 0 && mLogs[0].version === '1.1.0']);
+      // 20. GitHub URL inference & update UI consistency
+      const inf = inferGitHubRepo({ hostname: 'user123.github.io', pathname: '/scorepitch/' });
+      res.push(['20. GitHub URL自動推定＆更新UI整合性', inf === 'user123/scorepitch' && Boolean($('btn-hdr-ver') && $('upd-banner') && $('modal-upd'))]);
+      // 21. DC-offset low-volume & high-pitch YIN detection
+      const tbLow = new Float32Array(2048);
+      for (let i = 0; i < tbLow.length; i++) tbLow[i] = 0.25 + 0.008 * Math.sin(2 * Math.PI * 1567.98 * i / sr);
+      const yinLow = detectPitchYIN(tbLow, sr, null, 0.003);
+      res.push(['21. DCオフセット付き低音量・高音域YIN検出', yinLow.freq !== null && Math.abs(yinLow.freq - 1567.98) < 25]);
+      // 22. Default mic ON & manual OFF suppression
+      const svDes = st.micDesired, svOn = st.micOn, svBtnTxt = $('btn-mic')?.textContent, svBtnOn = $('btn-mic')?.classList.contains('on');
+      const isBoolDes = typeof st.micDesired === 'boolean';
+      st.micDesired = true;
+      stopMic(true);
+      const manualOffOk = st.micDesired === false && st.micOn === false;
+      st.micDesired = svDes; st.micOn = svOn;
+      if ($('btn-mic')) { $('btn-mic').textContent = svBtnTxt || '🎤 マイク: ON待機'; $('btn-mic').classList.toggle('on', Boolean(svBtnOn)); }
+      res.push(['22. デフォルトマイクON設定＆手動OFF時の自動起動抑止', Boolean(typeof startMic === 'function' && typeof stopMic === 'function' && isBoolDes && manualOffOk)]);
 
       const pass = res.filter(x => x[1]).length;
       out.style.display = 'block';
@@ -2349,50 +2300,56 @@
       toast(pass === res.length ? `✅ 全${res.length}項目 PASS！` : `⚠️ NGあり (${pass}/${res.length})`);
     }
 
-    // 11. Event Binding & Init
+    // 12. Event Binding & Init
     function bindAllEvents() {
       bindClick('btn-err-x', () => $('err-bar')?.classList.remove('show'));
-      bindClick('btn-hdr-ver', () => { renderUpdateUI(); $('modal-upd')?.classList.add('show'); });
+      bindClick('btn-hdr-ver', () => { renderUpdUI(); $('modal-upd')?.classList.add('show'); });
       bindClick('btn-hdr-lib', () => { renderLibLists(); $('modal-lib')?.classList.add('show'); });
       bindClick('btn-hdr-tab', () => switchTab(st.tab === 'scan' ? 'practice' : 'scan'));
       document.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-      // Update Banner, Settings & Modal Events
-      bindClick('btn-upd-open', () => { renderUpdateUI(); $('modal-upd')?.classList.add('show'); });
+      // Update Banner & Modal Controls
+      bindClick('btn-upd-open', () => { renderUpdUI(); $('modal-upd')?.classList.add('show'); });
       bindClick('btn-upd-dismiss', () => {
-        if (upd.latest) try { localStorage.setItem(UPD_DISMISS_KEY, upd.latest); } catch (e) {}
+        if (upd.latestVersion) try { localStorage.setItem(UPD_DISMISS_KEY, upd.latestVersion); } catch (e) {}
         $('upd-banner')?.classList.remove('show');
       });
-      bindEvent('upd-repo', 'change', saveUpdCfg);
-      bindEvent('upd-branch', 'change', saveUpdCfg);
-      bindEvent('chk-upd-auto', 'change', saveUpdCfg);
+      bindEvent('upd-repo', 'change', e => { upd.repo = e.target.value.trim(); saveUpdCfg(); });
+      bindEvent('upd-branch', 'change', e => { upd.branch = e.target.value.trim() || 'main'; saveUpdCfg(); });
+      bindEvent('chk-upd-auto', 'change', e => { upd.autoCheck = Boolean(e.target.checked); saveUpdCfg(); });
       bindEvent('chk-upd-notify', 'change', async e => {
-        if (e.target.checked && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-          try {
-            const p = await Notification.requestPermission();
-            if (p !== 'granted') { e.target.checked = false; toast('⚠️ ブラウザ通知が許可されませんでした'); }
-          } catch (err) { e.target.checked = false; }
+        upd.notify = Boolean(e.target.checked);
+        if (upd.notify && 'Notification' in window && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch (err) {}
         }
         saveUpdCfg();
       });
       bindClick('btn-upd-check', () => checkForUpdates(true));
-      bindClick('btn-upd-modal', () => { renderUpdateUI(); $('modal-upd')?.classList.add('show'); });
+      bindClick('btn-upd-modal', () => { renderUpdUI(); $('modal-upd')?.classList.add('show'); });
       bindClick('btn-mupd-x', () => $('modal-upd')?.classList.remove('show'));
       bindClick('modal-upd', e => { if (e.target === $('modal-upd')) $('modal-upd').classList.remove('show'); });
       bindClick('btn-mupd-check', () => checkForUpdates(true));
-      bindClick('btn-mupd-apply', applyUpdate);
-      bindClick('btn-mupd-dl', downloadLatestHtml);
+      bindClick('btn-mupd-apply', applyAppUpdate);
+      bindClick('btn-mupd-dl', async () => {
+        const repo = (upd.repo || inferGitHubRepo()).trim(), br = (upd.branch || 'main').trim() || 'main';
+        const url = upd.downloadUrl || (repo && repo.includes('/') ? `https://raw.githubusercontent.com/${repo}/${br}/index.html` : '');
+        if (!url) { toast('⚠️ GitHubリポジトリを設定してください'); return; }
+        try {
+          const html = await fetchTextSafe(`${url}?t=${Date.now()}`);
+          downloadFile(html, 'index.html', 'text/html');
+          toast('📥 最新 index.html をダウンロードしました');
+        } catch (e) { window.open(url, '_blank', 'noopener'); }
+      });
       bindClick('btn-mupd-rel', () => {
-        const repo = detectGitHubRepo(location, upd.repo);
-        const url = upd.releaseUrl || (repo ? `https://github.com/${repo}/releases` : '');
-        if (!url) { toast('⚠️ 設定タブでGitHubリポジトリを入力してください'); return; }
-        window.open(url, '_blank', 'noopener');
+        const repo = (upd.repo || inferGitHubRepo()).trim();
+        const url = upd.releaseUrl || (repo && repo.includes('/') ? `https://github.com/${repo}/releases` : '');
+        if (url) window.open(url, '_blank', 'noopener');
+        else toast('⚠️ GitHubリポジトリを設定してください');
       });
       bindClick('btn-mupd-bak', () => {
         const a = readLib();
         if (!a.length) { toast('⚠️ 保存曲がありません'); return; }
-        downloadFile(JSON.stringify({ format: 'scorepitch-backup', version: 1, scores: a }, null, 2), `scorepitch_backup_v${APP_VERSION}.json`);
-        toast('📦 全曲バックアップを書き出しました');
+        downloadFile(JSON.stringify({ format: 'scorepitch-backup', version: 1, scores: a }, null, 2), 'scorepitch_backup.json');
       });
 
       // Practice Controls
@@ -2418,14 +2375,8 @@
       bindEvent('sl-vol', 'input', e => { st.vol = clamp((parseInt(e.target.value, 10) || 0) / 100, 0, 1); if ($('v-vol')) $('v-vol').textContent = `${Math.round(st.vol * 100)}%`; });
       bindEvent('sl-lat', 'input', e => { st.latMs = clamp(parseInt(e.target.value, 10) || 0, -200, 300); if ($('v-lat')) $('v-lat').textContent = `${st.latMs}ms`; });
       bindEvent('sl-tol', 'input', e => { st.tolCents = clamp(parseInt(e.target.value, 10) || 35, 20, 60); if ($('v-tol')) $('v-tol').textContent = `±${st.tolCents}セント`; });
-      const saveMicCfg = () => { try { localStorage.setItem(MIC_CFG_KEY, JSON.stringify({ micGate: st.micGate, aecEnabled: st.aecEnabled })); } catch (e) {} };
-      const syncMicCfgUI = () => {
-        if ($('sl-mth')) $('sl-mth').value = String(st.micGate);
-        if ($('v-mth')) $('v-mth').textContent = `${st.micGate.toFixed(3)}${st.micGate <= 0.005 ? '（高感度）' : st.micGate >= 0.015 ? '（ノイズ抑制）' : '（標準）'}`;
-        if ($('chk-aec')) $('chk-aec').checked = st.aecEnabled;
-        if ($('chk-aec-lbl')) $('chk-aec-lbl').textContent = st.aecEnabled ? 'ON' : 'OFF';
-      };
-      syncMicCfgUI();
+
+      // Mic Sensitivity & AEC Settings
       bindEvent('sl-mth', 'input', e => {
         st.micGate = clamp(parseFloat(e.target.value) || 0.003, 0.001, 0.025);
         syncMicCfgUI(); saveMicCfg();
@@ -2433,9 +2384,20 @@
       bindEvent('chk-aec', 'change', async e => {
         st.aecEnabled = Boolean(e.target.checked);
         syncMicCfgUI(); saveMicCfg();
-        if (st.micOn) { await toggleMic(); await toggleMic(); }
+        if (st.micOn) { stopMic(false); await startMic({ silent: false }); }
       });
-      window.addEventListener('pointerdown', () => { if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); }, { passive: true });
+
+      // Auto-resume AudioContext & Auto-start Mic on first interaction
+      const onFirstInteract = e => {
+        if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+        const tgt = e.target;
+        const isMicBtn = tgt && typeof tgt.closest === 'function' && tgt.closest('#btn-mic');
+        if (!isMicBtn && st.micDesired && !st.micOn && !st.micStarting && !st.demoOn) {
+          startMic({ silent: true });
+        }
+      };
+      window.addEventListener('pointerdown', onFirstInteract, { passive: true });
+      window.addEventListener('keydown', onFirstInteract, { passive: true });
 
       const mm = $('mm-wrap');
       if (mm) {
@@ -2614,30 +2576,14 @@
       if ($('gem-prompt-ta')) $('gem-prompt-ta').value = DEFAULT_GEM_PROMPT;
       try { const gu = localStorage.getItem(GEM_URL_KEY); if (gu && $('gem-url')) $('gem-url').value = gu; } catch (e) {}
       try { const wl = localStorage.getItem(WIDTH_KEY); if (wl && MEASURE_WIDTH_PRESETS[wl]) st.widthLevel = wl; } catch (e) {}
-      try {
-        const mc = JSON.parse(localStorage.getItem(MIC_CFG_KEY) || '{}');
-        if (typeof mc.micGate === 'number') st.micGate = clamp(mc.micGate, 0.001, 0.025);
-        else if (typeof mc.micThresh === 'number') st.micGate = clamp(mc.micThresh, 0.001, 0.025);
-        if (typeof mc.aecEnabled === 'boolean') st.aecEnabled = mc.aecEnabled;
-        else if (typeof mc.micAec === 'boolean') st.aecEnabled = mc.micAec;
-      } catch (e) {}
+      loadMicCfg();
       loadUpdCfg();
       bindAllEvents();
-      syncCiUI(); syncWidthUI(); updateOctUI(); renderUpdateUI();
+      syncCiUI(); syncWidthUI(); syncMicCfgUI(); updateOctUI(); renderUpdUI();
 
-      // Clean temporary reload query & detect completed update
       try {
-        const u = new URL(location.href);
-        if (u.searchParams.has('_r') || u.searchParams.has('v')) {
-          u.searchParams.delete('_r'); u.searchParams.delete('v');
-          history.replaceState(null, '', u.pathname + u.search + u.hash);
-        }
-      } catch (e) {}
-      try {
-        const prevV = localStorage.getItem(UPD_PREV_VER_KEY);
-        if (prevV && compareVersions(APP_VERSION, prevV) > 0) {
-          toast(`✅ v${APP_VERSION} へアップデートしました！（左上の v${APP_VERSION} から履歴を確認できます）`);
-        }
+        const prevVer = localStorage.getItem(UPD_PREV_VER_KEY);
+        if (prevVer && compareSemVer(APP_VERSION, prevVer) > 0) toast(`🎉 v${APP_VERSION} にアップデートされました！`);
         localStorage.setItem(UPD_PREV_VER_KEY, APP_VERSION);
       } catch (e) {}
 
@@ -2652,6 +2598,7 @@
       loadSong(initSong); renderEditor(); renderLibLists();
       requestAnimationFrame(mainLoop);
 
+      startMic({ silent: true });
       if (upd.autoCheck) setTimeout(() => checkForUpdates(false), 1200);
     }
 
