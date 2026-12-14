@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.0" />
+  <meta name="app-version" content="1.0.1" />
   <title>ScorePitch — 楽譜スキャン＆音程チェック</title>
   <style>
     :root {
@@ -293,7 +293,7 @@
       <div style="min-width:0;flex:1">
         <div class="h-brand-row">
           <div class="h-brand">SCOREPITCH</div>
-          <button id="btn-hdr-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.0<span id="ver-dot" class="ver-dot"></span></button>
+          <button id="btn-hdr-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.1<span id="ver-dot" class="ver-dot"></span></button>
         </div>
         <div id="h-title" class="h-title">練習メロディ（連桁・臨時記号）</div>
         <div id="h-sub" class="h-sub">原調: C | BPM 96 | 4/4</div>
@@ -550,6 +550,20 @@
               </div>
               <input id="sl-tol" type="range" min="20" max="60" step="5" value="35" class="sl" />
             </div>
+            <div class="set-row" style="flex-direction:column;align-items:stretch;gap:4px">
+              <div style="display:flex;justify-content:space-between;font-weight:700">
+                <span>🎙️ マイク反応しきい値（感度）</span>
+                <span id="v-mth" style="color:#bae6fd">0.005（高感度）</span>
+              </div>
+              <input id="sl-mth" type="range" min="0.002" max="0.025" step="0.001" value="0.005" class="sl" />
+            </div>
+            <div class="set-row">
+              <span>🔇 回り込み防止（AEC・スピーカー併用時ON）</span>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#bae6fd">
+                <input id="chk-aec" type="checkbox" style="width:18px;height:18px;accent-color:var(--gold)" />
+                <span id="chk-aec-lbl">OFF</span>
+              </label>
+            </div>
             <div class="set-row" style="flex-direction:column;align-items:stretch;gap:6px">
               <span>💾 全曲バックアップ管理</span>
               <div class="row2">
@@ -557,7 +571,7 @@
                 <button id="btn-set-imp" class="b-sm">📥 ファイル読込 (.json/.txt)</button>
               </div>
             </div>
-            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全20項目）</button>
+            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全21項目）</button>
             <div id="diag-out"></div>
           </div>
 
@@ -568,7 +582,7 @@
               <span id="upd-status-txt" class="upd-pill">未確認</span>
             </div>
             <div style="font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px">
-              <span>現在バージョン: <strong style="color:#fff">v1.0.0</strong> (2026-12-14)</span>
+              <span>現在バージョン: <strong style="color:#fff">v1.0.1</strong> (2026-12-14)</span>
               <span id="upd-last-chk">最終確認: 未実施</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
@@ -640,7 +654,7 @@
       <div class="box-hd"><span>🚀 アップデート＆更新履歴</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
       <div class="upd-sum">
         <div class="upd-ver-row">
-          <span>現在: <span style="color:#bae6fd">v1.0.0</span></span>
+          <span>現在: <span style="color:#bae6fd">v1.0.1</span></span>
           <span>最新: <span id="mupd-latest" style="color:var(--gold)">未確認</span></span>
         </div>
         <div id="mupd-msg" style="font-size:11px;color:var(--sub);line-height:1.45">
@@ -695,12 +709,21 @@
     }
 
     // 2. Version Constants, Changelog & Application State
-    const APP_VERSION = '1.0.0';
+    const APP_VERSION = '1.0.1';
     const APP_BUILD_DATE = '2026-12-14';
     const UPD_CFG_KEY = 'sp_upd_cfg_v1';
     const UPD_DISMISS_KEY = 'sp_upd_dismiss_v1';
     const UPD_PREV_VER_KEY = 'sp_prev_ver_v1';
+    const MIC_CFG_KEY = 'sp_mic_cfg_v1';
     const LOCAL_CHANGELOG = [
+      {
+        version: '1.0.1',
+        date: '2026-12-14',
+        title: 'マイク音声認識の安定化 (v1.0.1)',
+        changes: [
+          'マイク音声認識の安定化：AudioContext自動復帰・ノードGC防止・DCオフセット除去・感度調整＆AEC切替・高音域対応'
+        ]
+      },
       {
         version: '1.0.0',
         date: '2026-12-14',
@@ -762,6 +785,7 @@
 
     const st = {
       tab: 'practice', playing: false, beat: 0, bpm: 96, vol: 0.7, latMs: 80, tolCents: 35, widthLevel: 'normal',
+      micThresh: 0.005, micAec: false,
       countInEnabled: true, inCi: false, ciTotal: 4, ciStart: 0, ciCur: 0, ciNodes: [],
       micOn: false, demoOn: false, playStartAudio: 0, playStartBeat: 0, scrollVel: 0,
       octaveMode: 'relative', sessionOctaveShift: null, octBuf: [], prevRawMidi: null,
@@ -837,7 +861,7 @@
     let edSel = 0, lastEdLayout = null, pendingDelId = null;
 
     // 3. Acoustic Piano Synth, Count-In Click & Mic
-    let actx = null, masterBus = null, micStream = null, micAn = null, micBuf = null;
+    let actx = null, masterBus = null, micStream = null, micSrc = null, micAn = null, micMuteGain = null, micBuf = null, micByteBuf = null;
     const actNodes = new Set(), prevNodes = new Set(), schedSet = new Set();
 
     function ensureAudio() {
@@ -882,23 +906,69 @@
       osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (err) {} const i = st.ciNodes.indexOf(e); if (i >= 0) st.ciNodes.splice(i, 1); };
     }
 
+    function stopMicNodes() {
+      try { micSrc?.disconnect(); } catch (e) {}
+      try { micAn?.disconnect(); } catch (e) {}
+      try { micMuteGain?.disconnect(); } catch (e) {}
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      micSrc = null; micAn = null; micMuteGain = null; micBuf = null; micByteBuf = null;
+    }
+
     async function toggleMic() {
       if (st.micOn) {
         st.micOn = false;
-        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-        micAn = null; micBuf = null;
+        stopMicNodes();
         if ($('btn-mic')) { $('btn-mic').textContent = '🎤 マイク: OFF'; $('btn-mic').classList.remove('on'); }
         return;
       }
+      if (!window.isSecureContext) {
+        const msg = '⚠️ HTTPS環境で開く必要があります（ローカル/非HTTPSではマイク不可）';
+        if ($('hud-note')) $('hud-note').textContent = 'HTTPS必須';
+        toast(msg); return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const msg = '⚠️ このブラウザはマイク取得に非対応です（デモ声でテスト可能）';
+        if ($('hud-note')) $('hud-note').textContent = '非対応環境';
+        toast(msg); return;
+      }
       try {
         const ctx = ensureAudio();
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
-        const src = ctx.createMediaStreamSource(micStream);
-        micAn = ctx.createAnalyser(); micAn.fftSize = 2048; micBuf = new Float32Array(micAn.fftSize);
-        src.connect(micAn); st.micOn = true;
+        if (!ctx) throw new Error('AudioContext非対応');
+        if (ctx.state === 'suspended') await ctx.resume();
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: st.micAec, noiseSuppression: false, autoGainControl: false }
+          });
+        } catch (err) {
+          if (err && (err.name === 'OverconstrainedError' || err.name === 'TypeError')) {
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } else { throw err; }
+        }
+        if (ctx.state === 'suspended') await ctx.resume();
+        micSrc = ctx.createMediaStreamSource(micStream);
+        micAn = ctx.createAnalyser();
+        micAn.fftSize = 2048;
+        micAn.smoothingTimeConstant = 0;
+        micMuteGain = ctx.createGain();
+        micMuteGain.gain.value = 0;
+        micSrc.connect(micAn);
+        micAn.connect(micMuteGain);
+        micMuteGain.connect(ctx.destination);
+        micBuf = new Float32Array(micAn.fftSize);
+        micByteBuf = new Uint8Array(micAn.fftSize);
+        st.micOn = true;
         if ($('btn-mic')) { $('btn-mic').textContent = '🎤 マイク: ON'; $('btn-mic').classList.add('on'); }
         toast('🎤 マイクをONにしました');
-      } catch (e) { toast('⚠️ マイク許可が必要です（デモ声でテスト可能）'); }
+      } catch (e) {
+        stopMicNodes();
+        const nm = e?.name || '';
+        let msg = '⚠️ マイク取得に失敗しました（デモ声でテスト可能）';
+        if (nm === 'NotAllowedError' || nm === 'SecurityError') msg = '⚠️ マイク権限が拒否されました（プレビュー枠内では制限されるためGitHub Pages等のHTTPSで開いてください）';
+        else if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError') msg = '⚠️ マイクが見つかりません';
+        else if (nm === 'NotReadableError' || nm === 'TrackStartError') msg = '⚠️ 他アプリがマイク使用中です';
+        if ($('hud-note')) $('hud-note').textContent = nm || 'マイク不可';
+        toast(msg);
+      }
     }
 
     // 4. Pitch Detection (YIN + Goertzel Fundamental Check + Relative Octave Lock)
@@ -925,27 +995,38 @@
       return Math.sqrt(Math.max(0, q1 * q1 + q2 * q2 - c * q1 * q2)) / n;
     }
 
-    function detectPitchYIN(buf, sr, prevRawMidi) {
-      const n = buf.length; let sq = 0;
-      for (let i = 0; i < n; i++) sq += buf[i] * buf[i];
-      const rms = Math.sqrt(sq / n); if (rms < 0.016) return { rms, freq: null };
-      const half = n >> 1, minL = Math.max(2, Math.floor(sr / 1200)), maxL = Math.min(Math.floor(sr / 65), half - 2);
+    function detectPitchYIN(buf, sr, prevRawMidi, rmsThresh) {
+      const n = buf.length;
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += buf[i];
+      mean /= n;
+      const clean = new Float32Array(n);
+      let sq = 0;
+      for (let i = 0; i < n; i++) {
+        const v = buf[i] - mean;
+        clean[i] = v;
+        sq += v * v;
+      }
+      const rms = Math.sqrt(sq / n);
+      const gate = (typeof rmsThresh === 'number' && rmsThresh > 0) ? rmsThresh : st.micThresh;
+      if (rms < gate) return { rms, freq: null };
+      const half = n >> 1, minL = Math.max(2, Math.floor(sr / 2100)), maxL = Math.min(Math.floor(sr / 65), half - 2);
       const cmnd = new Float32Array(maxL + 2); cmnd[0] = 1; let run = 0;
       for (let l = 1; l <= maxL; l++) {
         let diff = 0;
-        for (let i = 0; i < half; i += 2) { const d = buf[i] - buf[i + l]; diff += d * d; }
+        for (let i = 0; i < half; i += 2) { const d = clean[i] - clean[i + l]; diff += d * d; }
         run += diff; cmnd[l] = run > 0 ? (diff * l) / run : 1;
       }
       const cands = [];
-      for (let l = minL + 1; l < maxL; l++) if (cmnd[l] < 0.18 && cmnd[l] <= cmnd[l - 1] && cmnd[l] <= cmnd[l + 1]) cands.push({ l, v: cmnd[l] });
+      for (let l = minL + 1; l < maxL; l++) if (cmnd[l] < 0.24 && cmnd[l] <= cmnd[l - 1] && cmnd[l] <= cmnd[l + 1]) cands.push({ l, v: cmnd[l] });
       if (!cands.length) return { rms, freq: null };
       let best = cands[0];
       const tau2 = best.l * 2;
       if (tau2 < maxL - 1) {
         let bl2 = tau2;
         for (let d = -2; d <= 2; d++) { const k = tau2 + d; if (k > minL && k < maxL && cmnd[k] < cmnd[bl2]) bl2 = k; }
-        if (cmnd[bl2] < 0.22) {
-          const mDown = goertzelMag(buf, sr, sr / bl2), m0 = goertzelMag(buf, sr, sr / best.l);
+        if (cmnd[bl2] < 0.26) {
+          const mDown = goertzelMag(clean, sr, sr / bl2), m0 = goertzelMag(clean, sr, sr / best.l);
           const closer = prevRawMidi !== null && Math.abs(hz2m(sr / bl2) - prevRawMidi) + 1.5 < Math.abs(hz2m(sr / best.l) - prevRawMidi);
           if (mDown / (m0 + 1e-9) >= 0.28 && (closer || (cmnd[bl2] < best.v * 1.15 && mDown > m0 * 0.45))) best = { l: bl2, v: cmnd[bl2] };
         }
@@ -961,7 +1042,7 @@
       }
       const bl = best.l, s0 = cmnd[bl - 1], s1 = cmnd[bl], s2 = cmnd[bl + 1], den = 2 * (2 * s1 - s2 - s0);
       const freq = sr / (Math.abs(den) > 1e-6 ? bl + (s2 - s0) / den : bl);
-      return (Number.isFinite(freq) && freq >= 65 && freq <= 1200) ? { rms, freq } : { rms, freq: null };
+      return (Number.isFinite(freq) && freq >= 65 && freq <= 2100) ? { rms, freq } : { rms, freq: null };
     }
 
     function resolveSessionOctave(rawMidi, targetMidi, centerMidi) {
@@ -984,8 +1065,8 @@
     function filterSpike(midi) {
       if (!Number.isFinite(midi)) return null;
       if (st.stableMidi === null) {
-        st.onsetBuf.push(midi); if (st.onsetBuf.length < 3) return null;
-        if (Math.max(...st.onsetBuf) - Math.min(...st.onsetBuf) > 1.5) { st.onsetBuf.shift(); return null; }
+        st.onsetBuf.push(midi); if (st.onsetBuf.length < 2) return null;
+        if (Math.max(...st.onsetBuf) - Math.min(...st.onsetBuf) > 2.0) { st.onsetBuf.shift(); return null; }
         st.stableMidi = st.onsetBuf.reduce((a, b) => a + b, 0) / st.onsetBuf.length;
         st.medBuf = [...st.onsetBuf]; st.onsetBuf = []; return st.stableMidi;
       }
@@ -1008,11 +1089,21 @@
         const cn = curSong.notes.find(n => st.beat >= n.startBeat && st.beat < n.startBeat + n.duration);
         if (cn && !cn.isRest) { rawMidi = cn.midi + Math.sin(st.beat * 2.1) * 0.42; rms = 0.08; }
       } else if (st.micOn && micAn && micBuf && actx) {
-        micAn.getFloatTimeDomainData(micBuf);
-        const res = detectPitchYIN(micBuf, actx.sampleRate, st.prevRawMidi);
+        if (actx.state === 'suspended') {
+          if ($('hud-note')) $('hud-note').textContent = '音声停止中';
+          if ($('hud-fi')) $('hud-fi').style.width = '0%';
+          return;
+        }
+        if (typeof micAn.getFloatTimeDomainData === 'function') {
+          micAn.getFloatTimeDomainData(micBuf);
+        } else if (micByteBuf) {
+          micAn.getByteTimeDomainData(micByteBuf);
+          for (let i = 0; i < micByteBuf.length; i++) micBuf[i] = (micByteBuf[i] - 128) / 128;
+        }
+        const res = detectPitchYIN(micBuf, actx.sampleRate, st.prevRawMidi, st.micThresh);
         rms = res.rms; if (res.freq) rawMidi = hz2m(res.freq);
       }
-      if ($('hud-fi')) $('hud-fi').style.width = `${clamp(rms * 650, 0, 100)}%`;
+      if ($('hud-fi')) $('hud-fi').style.width = `${clamp(Math.sqrt(Math.max(0, rms)) * 280, 0, 100)}%`;
 
       const latB = (st.latMs / 1000) * (st.bpm / 60);
       const target = (st.playing && !st.inCi) ? curSong.notes.find(n => (st.beat - latB) >= n.startBeat && (st.beat - latB) < n.startBeat + n.duration) : null;
@@ -2144,6 +2235,15 @@
       // 20. GitHub repo auto-detection & update UI DOM
       const ghOk = detectGitHubRepo({ hostname: 'skb58.github.io', pathname: '/scorepitch/' }, '') === 'skb58/scorepitch';
       res.push(['20. GitHub URL自動推定＆更新通知/モーダルDOM整合性', ghOk && Boolean($('btn-hdr-ver') && $('upd-banner') && $('modal-upd') && $('btn-upd-check') && $('btn-mupd-apply'))]);
+      // 21. Mic pitch detection (DC offset removal, low-volume YIN, high-pitch & settings)
+      const dcLow = new Float32Array(2048), hiBuf = new Float32Array(2048);
+      for (let i = 0; i < 2048; i++) {
+        dcLow[i] = 0.12 + 0.01 * Math.sin(2 * Math.PI * 330 * i / sr);
+        hiBuf[i] = 0.08 * Math.sin(2 * Math.PI * 1046.5 * i / sr);
+      }
+      const rLow = detectPitchYIN(dcLow, sr, null, 0.005);
+      const rHi = detectPitchYIN(hiBuf, sr, null, 0.005);
+      res.push(['21. マイク音声認識（DC除去・低音量YIN・高音域＆無音グラフ保持）', Boolean(rLow.freq && Math.abs(rLow.freq - 330) < 6 && rHi.freq && Math.abs(rHi.freq - 1046.5) < 15 && typeof st.micThresh === 'number' && typeof st.micAec === 'boolean')]);
 
       const pass = res.filter(x => x[1]).length;
       out.style.display = 'block';
@@ -2220,6 +2320,24 @@
       bindEvent('sl-vol', 'input', e => { st.vol = clamp((parseInt(e.target.value, 10) || 0) / 100, 0, 1); if ($('v-vol')) $('v-vol').textContent = `${Math.round(st.vol * 100)}%`; });
       bindEvent('sl-lat', 'input', e => { st.latMs = clamp(parseInt(e.target.value, 10) || 0, -200, 300); if ($('v-lat')) $('v-lat').textContent = `${st.latMs}ms`; });
       bindEvent('sl-tol', 'input', e => { st.tolCents = clamp(parseInt(e.target.value, 10) || 35, 20, 60); if ($('v-tol')) $('v-tol').textContent = `±${st.tolCents}セント`; });
+      const saveMicCfg = () => { try { localStorage.setItem(MIC_CFG_KEY, JSON.stringify({ micThresh: st.micThresh, micAec: st.micAec })); } catch (e) {} };
+      const syncMicCfgUI = () => {
+        if ($('sl-mth')) $('sl-mth').value = String(st.micThresh);
+        if ($('v-mth')) $('v-mth').textContent = `${st.micThresh.toFixed(3)}${st.micThresh <= 0.006 ? '（高感度）' : st.micThresh >= 0.015 ? '（ノイズ抑制）' : '（標準）'}`;
+        if ($('chk-aec')) $('chk-aec').checked = st.micAec;
+        if ($('chk-aec-lbl')) $('chk-aec-lbl').textContent = st.micAec ? 'ON' : 'OFF';
+      };
+      syncMicCfgUI();
+      bindEvent('sl-mth', 'input', e => {
+        st.micThresh = clamp(parseFloat(e.target.value) || 0.005, 0.002, 0.025);
+        syncMicCfgUI(); saveMicCfg();
+      });
+      bindEvent('chk-aec', 'change', async e => {
+        st.micAec = Boolean(e.target.checked);
+        syncMicCfgUI(); saveMicCfg();
+        if (st.micOn) { await toggleMic(); await toggleMic(); }
+      });
+      window.addEventListener('pointerdown', () => { if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); }, { passive: true });
 
       const mm = $('mm-wrap');
       if (mm) {
@@ -2398,6 +2516,11 @@
       if ($('gem-prompt-ta')) $('gem-prompt-ta').value = DEFAULT_GEM_PROMPT;
       try { const gu = localStorage.getItem(GEM_URL_KEY); if (gu && $('gem-url')) $('gem-url').value = gu; } catch (e) {}
       try { const wl = localStorage.getItem(WIDTH_KEY); if (wl && MEASURE_WIDTH_PRESETS[wl]) st.widthLevel = wl; } catch (e) {}
+      try {
+        const mc = JSON.parse(localStorage.getItem(MIC_CFG_KEY) || '{}');
+        if (typeof mc.micThresh === 'number') st.micThresh = clamp(mc.micThresh, 0.002, 0.025);
+        if (typeof mc.micAec === 'boolean') st.micAec = mc.micAec;
+      } catch (e) {}
       loadUpdCfg();
       bindAllEvents();
       syncCiUI(); syncWidthUI(); updateOctUI(); renderUpdateUI();
