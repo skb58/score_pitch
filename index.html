@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.8" />
+  <meta name="app-version" content="1.0.10" />
   <title>ScorePitch — 楽譜スキャン＆音程チェック</title>
   <style>
     :root {
@@ -212,7 +212,7 @@
 
     .ed-hs { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; background: #0d1527; flex-shrink: 0; }
     .ed-in { position: relative; min-height: 216px; display: flex; flex-direction: column; }
-    #edStaffCanvas { display: block; height: 148px; background: var(--paper); flex-shrink: 0; }
+    #edStaffCanvas { position: sticky; left: 0; width: 100%; height: 148px; display: block; background: var(--paper); flex-shrink: 0; z-index: 2; }
     .ed-lane { position: relative; height: 68px; background: #0d1527; border-top: 1px solid var(--bd); flex-shrink: 0; }
     .m-sep { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(148,163,184,.28); pointer-events: none; }
     .m-lbl { position: absolute; top: 2px; left: 3px; font-size: 9px; font-weight: 700; color: var(--sub); }
@@ -293,7 +293,7 @@
       <div style="min-width:0;flex:1">
         <div class="h-brand-row">
           <div class="h-brand">SCOREPITCH</div>
-          <button id="btn-hdr-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.8<span id="ver-dot" class="ver-dot"></span></button>
+          <button id="btn-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.10<span id="ver-dot" class="ver-dot"></span></button>
         </div>
         <div id="h-title" class="h-title">練習メロディ（連桁・臨時記号）</div>
         <div id="h-sub" class="h-sub">原調: C | BPM 96 | 4/4</div>
@@ -489,7 +489,7 @@
           <!-- Measure Beat Warning Badges -->
           <div id="warn-badges"></div>
 
-          <!-- Synchronized Staff & Note Card Lane -->
+          <!-- Synchronized Virtual-Scroll Staff & Note Card Lane -->
           <div id="ed-hs" class="ed-hs">
             <div id="ed-in" class="ed-in">
               <canvas id="edStaffCanvas"></canvas>
@@ -571,7 +571,7 @@
                 <button id="btn-set-imp" class="b-sm">📥 ファイル読込 (.json/.txt)</button>
               </div>
             </div>
-            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全23項目）</button>
+            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全24項目）</button>
             <div id="diag-out"></div>
           </div>
 
@@ -582,7 +582,7 @@
               <span id="upd-status-txt" class="upd-pill">未確認</span>
             </div>
             <div style="font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px">
-              <span>現在バージョン: <strong style="color:#fff">v1.0.8</strong> (2026-12-14)</span>
+              <span>現在バージョン: <strong style="color:#fff">v1.0.10</strong> (2026-12-15)</span>
               <span id="upd-last-chk">最終確認: 未実施</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
@@ -654,7 +654,7 @@
       <div class="box-hd"><span>📦 バージョン・更新履歴・アップデート</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
       <div class="upd-sum">
         <div class="upd-ver-row">
-          <span>現在: <span style="color:#bae6fd">v1.0.8</span></span>
+          <span>現在: <span style="color:#bae6fd">v1.0.10</span></span>
           <span>最新: <span id="mupd-latest" style="color:var(--gold)">未確認</span></span>
         </div>
         <div id="mupd-msg" style="font-size:11px;color:var(--sub);line-height:1.45">
@@ -709,14 +709,31 @@
     }
 
     // 2. Version Constants, Changelog & Application State
-    const APP_VERSION = '1.0.8';
-    const APP_BUILD_DATE = '2026-12-14';
+    const APP_VERSION = '1.0.10';
     const UPD_CFG_KEY = 'sp_upd_cfg_v1';
     const UPD_DISMISS_KEY = 'sp_upd_dismiss_v1';
     const UPD_PREV_VER_KEY = 'sp_prev_ver_v1';
     const MIC_CFG_KEY = 'sp_mic_cfg_v1';
 
     const LOCAL_CHANGELOG = [
+      {
+        version: '1.0.10',
+        date: '2026-12-15',
+        title: 'ボタン無反応の根本修正・初期化安定化 (v1.0.10)',
+        changes: [
+          'v1.0.9で混入した構文エラー・関数重複・コード欠落を完全に解消',
+          '起動時のイベント接続（bindAllEvents）を最優先で実行し、個別初期化を例外分離してボタン無反応を防止'
+        ]
+      },
+      {
+        version: '1.0.9',
+        date: '2026-12-15',
+        title: '長尺楽譜の仮想スクロール化＆アフタクト（弱起）完全対応 (v1.0.9)',
+        changes: [
+          '長尺楽譜で編集スクロールが止まるCanvas最大幅制限を仮想スクロール化で解消（表示領域幅固定＋scroll連動描画＋touchcancel対応）',
+          'アフタクト（弱起）の自動認識・小節線/小節番号/拍数チェック/連桁/予備拍対応＆保存・転送・Geminiプロンプト更新'
+        ]
+      },
       {
         version: '1.0.8',
         date: '2026-12-14',
@@ -741,8 +758,7 @@
         title: 'デフォルトマイクON＆完全版安定化 (v1.0.6)',
         changes: [
           'デフォルトでマイクON希望に設定（起動時・初回操作・再生開始時に自動起動、手動OFF時は抑止）',
-          'マイク音声認識の安定化（DCオフセット除去、感度ゲート0.003、65〜2100Hz、ScriptProcessorリングバッファフォールバック、AEC切替）',
-          '動作セルフチェックを全22項目へ拡張'
+          'マイク音声認識の安定化（DCオフセット除去、感度ゲート調整、ScriptProcessorリングバッファフォールバック、AEC切替）'
         ]
       },
       {
@@ -783,6 +799,7 @@
       '3. 音符は「英語音名+オクターブ:拍数」（例: C4:1 F#4:0.5 G4:0.5 Bb4:1.5）、休符は「R:拍数」（例: R:1）で表記し、小節区切りに | を入れること。',
       '4. 調号によって変化する音にも必ず # または b を明示すること（例: ト長調のファは F#4）。',
       '5. 各小節の拍数合計が TIME の拍子と厳密に一致するよう検算してから出力すること。',
+      '6. 曲頭がアフタクト（弱起）の場合は、先頭に不要な休符を足さず、アフタクトの音符のみを第1小節として記載し | で区切ること（アプリ側が自動で弱起小節として認識する）。',
       '【出力例】',
       '```',
       'TITLE: 視唱練習',
@@ -857,11 +874,29 @@
       const ns = song?.notes || [];
       return ns.length ? Math.max(song.beatsPerMeasure || 4, ns[ns.length - 1].startBeat + ns[ns.length - 1].duration) : (song?.beatsPerMeasure || 4);
     }
+    function getPickup(song) {
+      const bM = Math.max(1, song?.beatsPerMeasure || 4);
+      const p = Number(song?.pickupBeats) || 0;
+      return (p > 0.01 && p < bM - 0.01) ? Math.round(p * 1000) / 1000 : 0;
+    }
+    function measureStartBeat(mIdx, bM, p) {
+      return p > 0 ? (mIdx <= 0 ? 0 : p + (mIdx - 1) * bM) : mIdx * bM;
+    }
+    function measureLen(mIdx, bM, p) {
+      return (p > 0 && mIdx === 0) ? p : bM;
+    }
+    function beatToMeasureIdx(b, bM, p) {
+      return p > 0 ? (b < p - 1e-6 ? 0 : 1 + Math.floor((b - p + 1e-6) / bM)) : Math.floor((b + 1e-6) / bM);
+    }
+    function totalMeasures(song) {
+      const tot = totalBeats(song), bM = Math.max(1, song?.beatsPerMeasure || 4), p = getPickup(song);
+      return p > 0 ? 1 + Math.max(0, Math.ceil((tot - p - 1e-6) / bM)) : Math.max(1, Math.ceil((tot - 1e-6) / bM));
+    }
     const nLabel = (n, oct) => !n || n.isRest ? '休符' : `${JA[n.step] || n.step}${n.alter > 0 ? '#' : n.alter < 0 ? 'b' : ''}${oct ? n.octave : ''}`;
     const durTxt = d => d >= 3.8 ? '全' : d >= 2.8 ? '付2' : d >= 1.8 ? '2分' : d >= 1.35 ? '付4' : d >= 0.9 ? '♩' : d >= 0.65 ? '付8' : d >= 0.4 ? '♪' : '♬';
 
     const DEFAULT_SONG = {
-      id: 'sample_default', title: '練習メロディ（連桁・臨時記号）', bpm: 96, beatsPerMeasure: 4, beatUnit: 4, fifths: 0,
+      id: 'sample_default', title: '練習メロディ（連桁・臨時記号）', bpm: 96, beatsPerMeasure: 4, beatUnit: 4, fifths: 0, pickupBeats: 0,
       notes: seqNotes([
         ['G4',1],['F#4',0.5],['G4',0.5],['A4',0.5],['G4',0.5],['F4',0.5],['E4',0.5],
         ['D4',1.5],['E4',0.5],['F4',1],['R',1],
@@ -876,9 +911,9 @@
 
     let curSong = JSON.parse(JSON.stringify(DEFAULT_SONG));
     let edSong = JSON.parse(JSON.stringify(DEFAULT_SONG));
-    let edSel = 0, lastEdLayout = null, pendingDelId = null;
+    let edSel = 0, lastEdLayout = null, pendingDelId = null, edScrollRaf = 0;
 
-    // 3. Acoustic Piano Synth, Count-In Click & Mic Capture (v1.0.8)
+    // 3. Acoustic Piano Synth, Count-In Click & Mic Capture
     let actx = null, masterBus = null;
     let micStream = null, micSrc = null, micHpf = null, micAn = null, micProc = null, micMuteGain = null;
     let micBuf = null, micRingBuf = null, micRingPos = 0, micRingReady = false;
@@ -1093,7 +1128,7 @@
       if ($('chk-aec-lbl')) $('chk-aec-lbl').textContent = st.aecEnabled ? 'ON' : 'OFF';
     }
 
-    // 4. Pitch Detection (YIN + DC Removal + Goertzel Fundamental Check + Relative Octave Lock)
+    // 4. Pitch Detection (YIN + 80Hz HPF + Goertzel Fundamental Check + Relative Octave Lock)
     function resetTracker() {
       st.medBuf = []; st.onsetBuf = []; st.stableMidi = null; st.jumpCand = null; st.jumpCnt = 0;
       st.lastValidT = 0; st.lastValidMidi = null; st.dispMidi = null; st.prevRawMidi = null;
@@ -1119,7 +1154,6 @@
 
     function detectPitchYIN(buf, sr, prevRawMidi, gate) {
       const n = buf.length; if (!n) return { rms: 0, freq: null };
-      // 1次ハイパスフィルタ（80Hz）でDCオフセット・50/60Hzハム・超低域ノイズを除去
       const rc = 1 / (2 * Math.PI * 80), dt = 1 / sr, alpha = rc / (rc + dt);
       const x = new Float32Array(n);
       let sq = 0;
@@ -1307,12 +1341,14 @@
     }
 
     // 5. Western Music Notation Vector Engraving Engine
-    function splitEvents(notes, bM) {
+    function splitEvents(notes, bM, p = 0) {
       const evs = [];
       (notes || []).forEach((n, origIdx) => {
         let rem = n.duration, cb = n.startBeat, cont = false;
         while (rem > 0.001) {
-          const mi = Math.floor((cb + 1e-6) / bM), take = Math.min(rem, (mi + 1) * bM - cb);
+          const mi = beatToMeasureIdx(cb, bM, p);
+          const mEnd = measureStartBeat(mi, bM, p) + measureLen(mi, bM, p);
+          const take = Math.min(rem, Math.max(0.001, mEnd - cb));
           const dur = Math.round(take * 1000) / 1000;
           evs.push({ ...n, origIdx, measureIdx: mi, startBeat: Math.round(cb * 1000) / 1000, duration: dur, tiedIn: cont, tiedOut: rem - take > 0.001 });
           cb += dur; rem -= dur; cont = true;
@@ -1322,8 +1358,8 @@
     }
 
     function resolveMeasurePositions(evs, song, b2x) {
-      const S = 10, bM = Math.max(1, song.beatsPerMeasure || 4), km = keyAlterMap(song.fifths || 0);
-      const totM = Math.max(1, Math.ceil(totalBeats(song) / bM));
+      const S = 10, bM = Math.max(1, song.beatsPerMeasure || 4), p = getPickup(song), km = keyAlterMap(song.fifths || 0);
+      const totM = totalMeasures(song);
       const showAcc = new Array(evs.length).fill(''), noteX = new Array(evs.length).fill(0);
       const isDot = ev => Math.abs(ev.duration - 1.5) < 0.05 || Math.abs(ev.duration - 3) < 0.05 || Math.abs(ev.duration - 0.75) < 0.05;
       const lFoot = i => showAcc[i] ? 1.95 * S : 0.85 * S;
@@ -1342,7 +1378,7 @@
       const barXs = new Array(totM + 1).fill(0); barXs[0] = b2x(0);
       let prevRight = -1e9;
       for (let m = 0; m < totM; m++) {
-        if (m >= 1) barXs[m] = Math.max(b2x(m * bM) - 14, prevRight + 12);
+        if (m >= 1) barXs[m] = Math.max(b2x(measureStartBeat(m, bM, p)) - 14, prevRight + 12);
         const list = byM[m]; if (!list.length) continue;
         const i0 = list[0], leadPad = showAcc[i0] ? (lFoot(i0) + 6.5) : 15;
         noteX[i0] = Math.max(b2x(evs[i0].startBeat), barXs[m] + leadPad);
@@ -1352,18 +1388,19 @@
         }
         prevRight = noteX[list[list.length - 1]] + rFoot(list[list.length - 1]);
       }
-      barXs[totM] = Math.max(b2x(totM * bM), prevRight + 20);
+      barXs[totM] = Math.max(b2x(measureStartBeat(totM, bM, p)), prevRight + 20);
       return { events: evs, noteX, showAcc, barXs };
     }
 
-    function buildBeamGroups(mEvs, bM, unit) {
+    function buildBeamGroups(mEvs, bM, unit, p = 0) {
       const groups = [], runs = []; let cur = [];
       mEvs.forEach((ev, i) => { if (ev && !ev.isRest && ev.duration < 0.99) cur.push(i); else if (cur.length) { runs.push(cur); cur = []; } });
       if (cur.length) runs.push(cur);
+      const offInM = ev => (ev.startBeat - measureStartBeat(ev.measureIdx, bM, p)) + 1e-6;
       const byB = (idxs, fn) => {
         let g = [], bk = null;
         idxs.forEach(i => {
-          const b = fn((mEvs[i].startBeat - mEvs[i].measureIdx * bM) + 1e-6);
+          const b = fn(offInM(mEvs[i]));
           if (bk === null || b === bk) { g.push(i); bk = b; }
           else { if (g.length >= 2) groups.push(g); g = [i]; bk = b; }
         });
@@ -1373,7 +1410,7 @@
         if (run.length < 2) return;
         if (bM === 4 && unit === 4) {
           const h = [[], []];
-          run.forEach(i => h[((mEvs[i].startBeat - mEvs[i].measureIdx * bM) + 1e-6) < 2.0 ? 0 : 1].push(i));
+          run.forEach(i => h[offInM(mEvs[i]) < 2.0 ? 0 : 1].push(i));
           h.forEach(half => {
             if (half.length < 2) return;
             if (half.every(i => Math.abs(mEvs[i].duration - 0.5) < 0.02) && half.length <= 4) groups.push(half);
@@ -1457,10 +1494,10 @@
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
 
       const sp = 10, topY = Math.round(h * 0.5 - sp * 2), botY = topY + sp * 4, d2y = d => botY - (d - 30) * (sp / 2);
-      const b2x = opts.beatToX, bM = Math.max(1, song.beatsPerMeasure || 4), unit = song.beatUnit || 4;
-      const totM = Math.ceil(totalBeats(song) / bM);
-      const evs = splitEvents(song.notes, bM), lay = resolveMeasurePositions(evs, song, b2x), hitTargets = [];
-      const endX = lay.barXs[totM] ?? b2x(totM * bM);
+      const b2x = opts.beatToX, bM = Math.max(1, song.beatsPerMeasure || 4), unit = song.beatUnit || 4, p = getPickup(song);
+      const totM = totalMeasures(song);
+      const evs = splitEvents(song.notes, bM, p), lay = resolveMeasurePositions(evs, song, b2x), hitTargets = [];
+      const endX = lay.barXs[totM] ?? b2x(measureStartBeat(totM, bM, p));
 
       const staffRightX = Math.min(w, endX + 0.5);
       if (staffRightX > 0) {
@@ -1469,9 +1506,12 @@
       }
       ctx.font = 'italic 700 10px serif'; ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#64748b';
       for (let m = 0; m < totM; m++) {
-        const bx = lay.barXs[m] ?? b2x(m * bM); if (bx < -20 || bx > w + 20) continue;
+        const bx = lay.barXs[m] ?? b2x(measureStartBeat(m, bM, p)); if (bx < -20 || bx > w + 20) continue;
         ctx.lineWidth = 1.0; ctx.beginPath(); ctx.moveTo(bx, topY); ctx.lineTo(bx, botY); ctx.stroke();
-        ctx.fillText(String(m + 1), bx + 2, topY - 10);
+        if (!(p > 0 && m === 0)) {
+          const mNum = p > 0 ? m : (m + 1);
+          ctx.fillText(String(mNum), bx + 2, topY - 10);
+        }
       }
       if (endX >= -20 && endX <= w + 20) {
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
@@ -1481,7 +1521,7 @@
 
       const beamed = new Set(), allBeams = [], byM = new Map();
       evs.forEach((ev, idx) => { if (!byM.has(ev.measureIdx)) byM.set(ev.measureIdx, []); byM.get(ev.measureIdx).push({ ev, idx }); });
-      byM.forEach(list => buildBeamGroups(list.map(x => x.ev), bM, unit).forEach(lg => { const g = lg.map(li => list[li].idx); g.forEach(gi => beamed.add(gi)); allBeams.push(g); }));
+      byM.forEach(list => buildBeamGroups(list.map(x => x.ev), bM, unit, p).forEach(lg => { const g = lg.map(li => list[li].idx); g.forEach(gi => beamed.add(gi)); allBeams.push(g); }));
 
       for (let i = 0; i < evs.length; i++) {
         const ev = evs[i], x = lay.noteX[i], di = ev.isRest ? 34 : diatIdx(ev.step, ev.octave), y = ev.isRest ? topY + sp * 2 : d2y(di);
@@ -1690,8 +1730,11 @@
       if (!silent) toast(`📏 小節幅: ${MEASURE_WIDTH_PRESETS[st.widthLevel].lbl}`);
     }
     function updatePosUI() {
-      const bM = curSong.beatsPerMeasure || 4, tot = totalBeats(curSong);
-      if ($('pos-txt')) $('pos-txt').textContent = `M.${Math.floor(st.beat / bM) + 1} (拍${Math.floor(st.beat % bM) + 1}) ${fmtT((st.beat / st.bpm) * 60)}/${fmtT((tot / st.bpm) * 60)}`;
+      const bM = curSong.beatsPerMeasure || 4, p = getPickup(curSong), tot = totalBeats(curSong);
+      const mi = beatToMeasureIdx(st.beat, bM, p);
+      const mStr = (p > 0 && mi === 0) ? '弱起' : `M.${p > 0 ? mi : mi + 1}`;
+      const beatInM = Math.floor(Math.max(0, st.beat - measureStartBeat(mi, bM, p))) + 1;
+      if ($('pos-txt')) $('pos-txt').textContent = `${mStr} (拍${beatInM}) ${fmtT((st.beat / st.bpm) * 60)}/${fmtT((tot / st.bpm) * 60)}`;
     }
     function seekBeat(b) {
       if (st.inCi) cancelCi();
@@ -1711,10 +1754,17 @@
       resetTracker(); st.playing = true; st.playStartBeat = st.beat; schedSet.clear();
       if ($('btn-play')) $('btn-play').textContent = '⏸ 一時停止';
       if (st.countInEnabled) {
-        const bd = 60 / Math.max(20, st.bpm), totCi = Math.max(1, Math.round(curSong.beatsPerMeasure || 4)), t0 = ctx.currentTime + 0.05;
-        st.inCi = true; st.ciTotal = totCi; st.ciStart = t0; st.ciCur = 0; st.playStartAudio = t0 + totCi * bd;
-        for (let i = 0; i < totCi; i++) playCountInClick(t0 + i * bd, i === 0);
-        if ($('ci-n')) $('ci-n').textContent = `1 / ${totCi}`;
+        const bM = Math.max(1, curSong.beatsPerMeasure || 4), p = getPickup(curSong);
+        const bd = 60 / Math.max(20, st.bpm), t0 = ctx.currentTime + 0.05;
+        let ciBeats = Math.max(1, Math.round(bM));
+        if (st.beat <= 0.15 && p > 0) {
+          const rem = bM - p;
+          ciBeats = rem >= 2 ? rem : (bM + rem);
+        }
+        const clickCnt = Math.max(1, Math.floor(ciBeats + 1e-6));
+        st.inCi = true; st.ciTotal = ciBeats; st.ciStart = t0; st.ciCur = 0; st.playStartAudio = t0 + ciBeats * bd;
+        for (let i = 0; i < clickCnt; i++) playCountInClick(t0 + i * bd, i % Math.max(1, Math.round(bM)) === 0);
+        if ($('ci-n')) $('ci-n').textContent = `1 / ${Number(ciBeats.toFixed(2))}`;
         $('countin-badge')?.classList.add('show');
       } else { st.inCi = false; st.playStartAudio = ctx.currentTime + 0.03; }
     }
@@ -1734,10 +1784,9 @@
           $('countin-badge')?.classList.remove('show');
           resetSessOct();
           resetTracker();
-        }
-        else {
-          const c = clamp(Math.floor(Math.max(0, el) * bps) + 1, 1, st.ciTotal);
-          if (c !== st.ciCur) { st.ciCur = c; if ($('ci-n')) $('ci-n').textContent = `${c} / ${st.ciTotal}`; }
+        } else {
+          const c = clamp(Math.floor(Math.max(0, el) * bps) + 1, 1, Math.ceil(st.ciTotal));
+          if (c !== st.ciCur) { st.ciCur = c; if ($('ci-n')) $('ci-n').textContent = `${c} / ${Number(st.ciTotal.toFixed(2))}`; }
           return;
         }
       }
@@ -1773,6 +1822,7 @@
       el.addEventListener('touchstart', e => { if (e.touches[0]) dn(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       el.addEventListener('touchmove', e => { if (e.touches[0]) mv(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
       el.addEventListener('touchend', up);
+      el.addEventListener('touchcancel', up);
       el.addEventListener('wheel', e => { e.preventDefault(); seekBeat(st.beat + ((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / getPxBeat()) * 0.6); }, { passive: false });
     }
 
@@ -1782,40 +1832,57 @@
       if (!src) throw new Error('テキストが空です');
       const f = src.match(/```(?:[a-zA-Z0-9_-]+)?\s*([\s\S]*?)```/); if (f && f[1]) src = f[1].trim();
       src = src.replace(/：/g, ':').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/｜/g, '|').replace(/　/g, ' ');
-      let title = 'Gemini読込楽譜', bM = 4, unit = 4, f5 = 0, bpm = 96; const body = [];
+      let title = 'Gemini読込楽譜', bM = 4, unit = 4, f5 = 0, bpm = 96, pickupBeats = null; const body = [];
       src.split(/\r?\n/).forEach(l => {
         const s = l.trim(); if (!s) return;
         const mT = s.match(/^TITLE\s*:\s*(.+)$/i); if (mT) { title = mT[1].trim() || '無題'; return; }
         const mTi = s.match(/^TIME\s*:\s*(\d+)\s*\/\s*(\d+)/i); if (mTi) { unit = parseInt(mTi[2], 10); bM = unit === 8 ? Math.max(1, parseInt(mTi[1], 10) / 2) : Math.max(1, parseInt(mTi[1], 10)); return; }
         const mK = s.match(/^KEY\s*:\s*(.+)$/i); if (mK) { const k = mK[1].trim().replace(/major|長調/gi, '').replace(/\s+/g, '').toUpperCase(); if (KEY_TO_5[k] !== undefined) f5 = KEY_TO_5[k]; return; }
         const mB = s.match(/^BPM\s*:\s*(\d+)/i); if (mB) { bpm = clamp(parseInt(mB[1], 10) || 96, 40, 200); return; }
+        const mP = s.match(/^PICKUP\s*:\s*(\d+(?:\.\d+)?)/i); if (mP) { pickupBeats = parseFloat(mP[1]); return; }
         body.push(s);
       });
+      const bodyStr = body.join(' ');
       const re = /([A-Ga-g][#b]?[0-8]|[Rr]):(\d+(?:\.\d+)?)/g, list = []; let m;
-      while ((m = re.exec(body.join(' '))) !== null) list.push(makeNote(m[1], parseFloat(m[2])));
+      while ((m = re.exec(bodyStr)) !== null) list.push(makeNote(m[1], parseFloat(m[2])));
       if (!list.length) throw new Error('音符データが見つかりません（例: G4:1 F#4:0.5）');
-      return { id: 'sp_' + Date.now().toString(36), title, bpm, beatsPerMeasure: bM, beatUnit: unit, fifths: f5, notes: seqNotes(list) };
+      if (pickupBeats === null) {
+        const bars = bodyStr.split('|').map(s => s.trim()).filter(Boolean);
+        if (bars.length >= 2) {
+          let firstSum = 0, bm;
+          const reBar = /([A-Ga-g][#b]?[0-8]|[Rr]):(\d+(?:\.\d+)?)/g;
+          while ((bm = reBar.exec(bars[0])) !== null) firstSum += Math.max(0.25, Math.round((parseFloat(bm[2]) || 1) * 4) / 4);
+          firstSum = Math.round(firstSum * 1000) / 1000;
+          if (firstSum > 0.01 && firstSum < bM - 0.01) pickupBeats = firstSum;
+        }
+      }
+      const pValid = (pickupBeats !== null && pickupBeats > 0.01 && pickupBeats < bM - 0.01) ? Math.round(pickupBeats * 1000) / 1000 : 0;
+      return { id: 'sp_' + Date.now().toString(36), title, bpm, beatsPerMeasure: bM, beatUnit: unit, fifths: f5, pickupBeats: pValid, notes: seqNotes(list) };
     }
 
     function checkMeasureBeats(song) {
-      const bM = song.beatsPerMeasure || 4, tot = totalBeats(song), totM = Math.ceil(tot / bM), warns = [];
+      const bM = song.beatsPerMeasure || 4, p = getPickup(song), totM = totalMeasures(song), warns = [];
       for (let m = 0; m < totM; m++) {
-        const s = m * bM, e = (m + 1) * bM; let sum = 0;
+        const s = measureStartBeat(m, bM, p), exp = measureLen(m, bM, p), e = s + exp; let sum = 0;
         song.notes.forEach(n => { const ov = Math.min(e, n.startBeat + n.duration) - Math.max(s, n.startBeat); if (ov > 0) sum += ov; });
-        if (Math.abs(sum - bM) > 0.02) warns.push({ m: m + 1, got: Number(sum.toFixed(2)), exp: bM });
+        if (Math.abs(sum - exp) > 0.02) warns.push({ m: p > 0 ? m : m + 1, isPickup: p > 0 && m === 0, mIdx: m, got: Number(sum.toFixed(2)), exp });
       }
       return warns;
     }
 
     function normalizeScore(s) {
       if (!s || !Array.isArray(s.notes) || !s.notes.length) throw new Error('不正な楽譜データです');
+      const bM = Math.max(1, Number(s.beatsPerMeasure) || 4);
+      const pRaw = Number(s.pickupBeats) || 0;
+      const pickupBeats = (pRaw > 0.01 && pRaw < bM - 0.01) ? Math.round(pRaw * 1000) / 1000 : 0;
       return {
         id: s.id || ('sp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
         title: String(s.title || '無題').trim() || '無題',
         bpm: clamp(Math.round(Number(s.bpm) || 96), 40, 200),
-        beatsPerMeasure: Math.max(1, Number(s.beatsPerMeasure) || 4),
+        beatsPerMeasure: bM,
         beatUnit: Number(s.beatUnit) || 4,
         fifths: clamp(Math.round(Number(s.fifths) || 0), -7, 7),
+        pickupBeats,
         notes: seqNotes(s.notes),
         updatedAt: s.updatedAt || new Date().toISOString()
       };
@@ -1836,19 +1903,22 @@
     }
 
     function exportScoreText(song) {
-      const s = normalizeScore(song), bM = s.beatsPerMeasure;
+      const s = normalizeScore(song), bM = s.beatsPerMeasure, p = getPickup(s);
       const tStr = `${s.beatUnit === 8 ? Math.round(bM * 2) : bM}/${s.beatUnit}`;
       const byM = [];
       s.notes.forEach(n => {
-        const mi = Math.floor((n.startBeat + 1e-6) / bM); if (!byM[mi]) byM[mi] = [];
+        const mi = beatToMeasureIdx(n.startBeat, bM, p); if (!byM[mi]) byM[mi] = [];
         byM[mi].push(`${n.isRest ? 'R' : `${n.step}${n.alter > 0 ? '#' : n.alter < 0 ? 'b' : ''}${n.octave}`}:${Number(n.duration.toFixed(2))}`);
       });
-      return `TITLE: ${s.title}\nTIME: ${tStr}\nKEY: ${KEY_NAME[String(s.fifths)] || 'C'}\nBPM: ${s.bpm}\n${byM.map(m => m?.join(' ') || `R:${bM}`).join(' | ')}`;
+      const hdr = [`TITLE: ${s.title}`, `TIME: ${tStr}`, `KEY: ${KEY_NAME[String(s.fifths)] || 'C'}`, `BPM: ${s.bpm}`];
+      if (p > 0) hdr.push(`PICKUP: ${p}`);
+      return `${hdr.join('\n')}\n${byM.map((m, idx) => m?.join(' ') || `R:${measureLen(idx, bM, p)}`).join(' | ')}`;
     }
 
     function encodeShareCode(song) {
-      const s = normalizeScore(song);
+      const s = normalizeScore(song), p = getPickup(s);
       const compact = { t: s.title, b: s.bpm, m: s.beatsPerMeasure, u: s.beatUnit, f: s.fifths, n: s.notes.map(n => n.isRest ? ['R', n.duration] : [`${n.step}${n.alter > 0 ? '#' : n.alter < 0 ? 'b' : ''}${n.octave}`, n.duration]) };
+      if (p > 0) compact.p = p;
       const bytes = new TextEncoder().encode(JSON.stringify(compact));
       let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1860,7 +1930,7 @@
       const bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const c = JSON.parse(new TextDecoder().decode(bytes));
-      return normalizeScore({ title: c.t, bpm: c.b, beatsPerMeasure: c.m, beatUnit: c.u, fifths: c.f, notes: seqNotes((c.n || []).map(x => makeNote(x[0], x[1]))) });
+      return normalizeScore({ title: c.t, bpm: c.b, beatsPerMeasure: c.m, beatUnit: c.u, fifths: c.f, pickupBeats: c.p || 0, notes: seqNotes((c.n || []).map(x => makeNote(x[0], x[1]))) });
     }
 
     function importPayload(raw) {
@@ -2093,7 +2163,7 @@
       }
     }
 
-    // 10. Reference Image & Editor
+    // 10. Reference Image & Editor (Virtual Scroll)
     function attachReferenceImage(file) {
       if (!file || !String(file.type || '').startsWith('image/')) return;
       const r = new FileReader();
@@ -2148,39 +2218,59 @@
       $('ed-lane')?.querySelector('.n-card.sel')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
 
+    function drawEditorStaffVisible() {
+      const hs = $('ed-hs'), cv = $('edStaffCanvas');
+      if (!hs || !cv || !edSong) return;
+      const edPx = getEdPxBeat(), sl = hs.scrollLeft || 0, vw = Math.max(100, hs.clientWidth || 340);
+      cv.style.width = `${vw}px`;
+      cv.style.height = `${ED_SCORE_H}px`;
+      const b2x = b => LEFT_PAD + b * edPx - sl;
+      lastEdLayout = drawStaff(cv, edSong, {
+        beatToX: b2x, w: vw, h: ED_SCORE_H,
+        playheadX: prev.playing ? b2x(prev.beat) : undefined,
+        selIdx: edSel, actIdx: prev.playing ? prev.actIdx : -1
+      });
+    }
+
     function renderEditor() {
       edSong.notes = seqNotes(edSong.notes || []);
-      const tot = totalBeats(edSong), bM = edSong.beatsPerMeasure || 4, edPx = getEdPxBeat();
+      const tot = totalBeats(edSong), bM = edSong.beatsPerMeasure || 4, p = getPickup(edSong), edPx = getEdPxBeat();
       if ($('ed-beat-txt')) $('ed-beat-txt').textContent = `${prev.beat.toFixed(1)} / ${tot}`;
       const warns = checkMeasureBeats(edSong), wb = $('warn-badges');
       if (wb) {
         wb.innerHTML = '';
         warns.forEach(w => {
           const btn = document.createElement('button');
-          btn.className = 'w-bdg'; btn.textContent = `⚠️ M.${w.m}: ${w.got}/${w.exp}拍`;
-          btn.addEventListener('click', () => { const hs = $('ed-hs'); if (hs) hs.scrollTo({ left: Math.max(0, LEFT_PAD + (w.m - 1) * bM * edPx - 24), behavior: 'smooth' }); });
+          btn.className = 'w-bdg'; btn.textContent = `⚠️ ${w.isPickup ? '弱起' : `M.${w.m}`}: ${w.got}/${w.exp}拍`;
+          btn.addEventListener('click', () => { const hs = $('ed-hs'); if (hs) hs.scrollTo({ left: Math.max(0, LEFT_PAD + measureStartBeat(w.mIdx, bM, p) * edPx - 24), behavior: 'smooth' }); });
           wb.appendChild(btn);
         });
         wb.classList.toggle('show', warns.length > 0);
       }
-      const inW = Math.max(($('ed-hs')?.clientWidth || 340), Math.ceil(LEFT_PAD + tot * edPx + 72));
+      const b2xFull = b => LEFT_PAD + b * edPx;
+      const totM = totalMeasures(edSong);
+      const fullLay = resolveMeasurePositions(splitEvents(edSong.notes, bM, p), edSong, b2xFull);
+      const fullEndX = fullLay.barXs[totM] ?? b2xFull(measureStartBeat(totM, bM, p));
+      const inW = Math.max(($('ed-hs')?.clientWidth || 340), Math.ceil(Math.max(LEFT_PAD + tot * edPx + 72, fullEndX + 64)));
       if ($('ed-in')) $('ed-in').style.width = `${inW}px`;
-      const cv = $('edStaffCanvas'); if (cv) { cv.style.width = `${inW}px`; cv.style.height = `${ED_SCORE_H}px`; }
-      const b2x = b => LEFT_PAD + b * edPx;
-      lastEdLayout = drawStaff(cv, edSong, { beatToX: b2x, playheadX: prev.playing ? b2x(prev.beat) : undefined, selIdx: edSel, actIdx: prev.playing ? prev.actIdx : -1 });
+      drawEditorStaffVisible();
 
       const lane = $('ed-lane');
       if (lane) {
         lane.style.width = `${inW}px`; lane.innerHTML = '';
-        const totM = Math.ceil(tot / bM);
         for (let m = 0; m <= totM; m++) {
-          const sep = document.createElement('div'); sep.className = 'm-sep'; sep.style.left = `${b2x(m * bM)}px`; lane.appendChild(sep);
-          if (m < totM) { const lb = document.createElement('div'); lb.className = 'm-lbl'; lb.style.left = `${b2x(m * bM) + 4}px`; lb.textContent = `M.${m + 1}`; lane.appendChild(lb); }
+          const sx = b2xFull(measureStartBeat(m, bM, p));
+          const sep = document.createElement('div'); sep.className = 'm-sep'; sep.style.left = `${sx}px`; lane.appendChild(sep);
+          if (m < totM) {
+            const lb = document.createElement('div'); lb.className = 'm-lbl'; lb.style.left = `${sx + 4}px`;
+            lb.textContent = (p > 0 && m === 0) ? '弱起' : `M.${p > 0 ? m : m + 1}`;
+            lane.appendChild(lb);
+          }
         }
         edSong.notes.forEach((n, i) => {
           const c = document.createElement('div');
           c.className = 'n-card' + (n.isRest ? ' rest' : '') + (i === edSel ? ' sel' : '') + (prev.playing && i === prev.actIdx ? ' play' : '');
-          c.style.left = `${b2x(n.startBeat) + 2}px`; c.style.width = `${Math.max(22, n.duration * edPx - 4)}px`;
+          c.style.left = `${b2xFull(n.startBeat) + 2}px`; c.style.width = `${Math.max(22, n.duration * edPx - 4)}px`;
           c.innerHTML = `<span class="nc-p">${nLabel(n, true)}</span><span class="nc-d">${durTxt(n.duration)}</span>`;
           c.addEventListener('click', () => selectEd(i, true));
           lane.appendChild(c);
@@ -2221,7 +2311,7 @@
       prev.raf = requestAnimationFrame(loop);
     }
 
-    // 11. Tab Switch & 22-Item Automated Self-Check
+    // 11. Tab Switch & 24-Item Automated Self-Check
     function switchTab(tab) {
       st.tab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -2278,6 +2368,10 @@
       // 11. Editor staff click hit test
       const hitIdx = lastEdLayout?.hitTargets?.[0] ? findEditorStaffHit(lastEdLayout.hitTargets[0].x, lastEdLayout.hitTargets[0].y, lastEdLayout) : -1;
       res.push(['11. 編集五線譜の直接クリック当たり判定', hitIdx === 0]);
+      // 12. Reference image panel DOM & functions
+      res.push(['12. 見比べ画像パネルDOM＆連携関数チェック', Boolean($('ref-panel') && $('ref-box') && typeof attachReferenceImage === 'function' && typeof clearReferenceImage === 'function')]);
+      // 13. Count-in default ON & non-obscuring
+      res.push(['13. 予備拍初期ON・非遮蔽バッジ＆設定同期', Boolean($('countin-badge') && $('chk-countin') && st.countInEnabled === $('chk-countin').checked)]);
       // 14. Spike rejection & scroll pitch-line preservation / playback rewind erase
       const svH = [...st.hist], svB = st.beat, svPl = st.playing;
       resetTracker(); filterSpike(67); const baseF = filterSpike(67); const spkF = filterSpike(79);
@@ -2312,10 +2406,10 @@
       res.push(['18. 転送（テキスト＆SP1コード＆URLハッシュ往復）', dec1.title === DEFAULT_SONG.title && dec2.notes.length === DEFAULT_SONG.notes.length && dec3.notes.length === DEFAULT_SONG.notes.length]);
       // 19. SemVer comparison & changelog merge
       const mLogs = mergeChangelogs(LOCAL_CHANGELOG, [{ version: '1.1.0', title: 'Next', changes: ['test'] }]);
-      res.push(['19. SemVer比較＆更新履歴マージ', compareSemVer('1.1.0', '1.0.8') === 1 && compareSemVer('1.0.8', '1.0.8') === 0 && mLogs[0].version === '1.1.0']);
+      res.push(['19. SemVer比較＆更新履歴マージ', compareSemVer('1.1.0', '1.0.10') === 1 && compareSemVer('1.0.10', '1.0.10') === 0 && mLogs[0].version === '1.1.0']);
       // 20. GitHub URL inference & update UI consistency
       const inf = inferGitHubRepo({ hostname: 'user123.github.io', pathname: '/scorepitch/' });
-      res.push(['20. GitHub URL自動推定＆更新UI整合性', inf === 'user123/scorepitch' && Boolean($('btn-hdr-ver') && $('upd-banner') && $('modal-upd'))]);
+      res.push(['20. GitHub URL自動推定＆更新UI整合性', inf === 'user123/scorepitch' && Boolean($('btn-ver') && $('upd-banner') && $('modal-upd'))]);
       // 21. DC-offset low-volume & high-pitch YIN detection
       const tbLow = new Float32Array(2048);
       for (let i = 0; i < tbLow.length; i++) tbLow[i] = 0.25 + 0.008 * Math.sin(2 * Math.PI * 1567.98 * i / sr);
@@ -2340,6 +2434,18 @@
       const ciSafe = st.sessionOctaveShift === null && st.octBuf.length === 0;
       st.inCi = svCi; st.sessionOctaveShift = svOctSh; st.octBuf = svOctBuf; updateOctUI();
       res.push(['23. 超低域ノイズ(60Hzハム)棄却＆予備拍中のオクターブ誤ロック防止', humRes.freq === null && ciSafe]);
+      // 24. Pickup (Anacrusis) auto-detection & 64-measure virtual scroll width check
+      const pkSong = parseGeminiText('TITLE: PK\nTIME: 4/4\nKEY: C\nBPM: 96\nG4:0.5 A4:0.5 | B4:1 C5:1 D5:1 E5:1');
+      const pkOk = pkSong.pickupBeats === 1 && checkMeasureBeats(pkSong).length === 0 && totalMeasures(pkSong) === 2;
+      const longNotes = []; for (let i = 0; i < 256; i++) longNotes.push(makeNote('G4', 1));
+      const svEdSong = edSong;
+      edSong = { ...DEFAULT_SONG, id: '__long64', notes: seqNotes(longNotes), pickupBeats: 0 };
+      renderEditor();
+      const vw = Math.max(100, $('ed-hs')?.clientWidth || 340);
+      const cvW = parseFloat($('edStaffCanvas')?.style.width || '0');
+      const inWVal = parseFloat($('ed-in')?.style.width || '0');
+      edSong = svEdSong; renderEditor();
+      res.push(['24. アフタクト自動認識・小節計算整合＆長尺64小節の仮想スクロール幅検証', pkOk && cvW <= vw + 2 && inWVal > 256 * getEdPxBeat()]);
 
       const pass = res.filter(x => x[1]).length;
       out.style.display = 'block';
@@ -2347,10 +2453,10 @@
       toast(pass === res.length ? `✅ 全${res.length}項目 PASS！` : `⚠️ NGあり (${pass}/${res.length})`);
     }
 
-    // 12. Event Binding & Init
+    // 12. Event Binding & Safe Init
     function bindAllEvents() {
       bindClick('btn-err-x', () => $('err-bar')?.classList.remove('show'));
-      bindClick('btn-hdr-ver', () => { renderUpdUI(); $('modal-upd')?.classList.add('show'); });
+      bindClick('btn-ver', () => { renderUpdUI(); $('modal-upd')?.classList.add('show'); });
       bindClick('btn-hdr-lib', () => { renderLibLists(); $('modal-lib')?.classList.add('show'); });
       bindClick('btn-hdr-tab', () => switchTab(st.tab === 'scan' ? 'practice' : 'scan'));
       document.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -2416,14 +2522,23 @@
       bindClick('hud-oct', () => { resetSessOct(); toast('🎼 オクターブ基準をリセットしました'); });
 
       bindClick('btn-head', () => seekBeat(0));
-      bindClick('btn-m-prev', () => seekBeat(st.beat - (curSong.beatsPerMeasure || 4)));
-      bindClick('btn-m-next', () => seekBeat(st.beat + (curSong.beatsPerMeasure || 4)));
+      bindClick('btn-m-prev', () => {
+        const bM = curSong.beatsPerMeasure || 4, p = getPickup(curSong);
+        const curM = beatToMeasureIdx(st.beat, bM, p);
+        const curStart = measureStartBeat(curM, bM, p);
+        const tgtM = (st.beat - curStart > 0.15) ? curM : Math.max(0, curM - 1);
+        seekBeat(measureStartBeat(tgtM, bM, p));
+      });
+      bindClick('btn-m-next', () => {
+        const bM = curSong.beatsPerMeasure || 4, p = getPickup(curSong);
+        const curM = beatToMeasureIdx(st.beat, bM, p);
+        seekBeat(measureStartBeat(Math.min(totalMeasures(curSong) - 1, curM + 1), bM, p));
+      });
+
       bindEvent('sl-bpm', 'input', e => { st.bpm = clamp(parseInt(e.target.value, 10) || 96, 40, 200); if ($('v-bpm')) $('v-bpm').textContent = String(st.bpm); updatePosUI(); });
       bindEvent('sl-vol', 'input', e => { st.vol = clamp((parseInt(e.target.value, 10) || 0) / 100, 0, 1); if ($('v-vol')) $('v-vol').textContent = `${Math.round(st.vol * 100)}%`; });
       bindEvent('sl-lat', 'input', e => { st.latMs = clamp(parseInt(e.target.value, 10) || 0, -200, 300); if ($('v-lat')) $('v-lat').textContent = `${st.latMs}ms`; });
       bindEvent('sl-tol', 'input', e => { st.tolCents = clamp(parseInt(e.target.value, 10) || 35, 20, 60); if ($('v-tol')) $('v-tol').textContent = `±${st.tolCents}セント`; });
-
-      // Mic Sensitivity & AEC Settings
       bindEvent('sl-mth', 'input', e => {
         st.micGate = clamp(parseFloat(e.target.value) || 0.006, 0.001, 0.025);
         syncMicCfgUI(); saveMicCfg();
@@ -2485,10 +2600,10 @@
         try {
           const song = parseGeminiText($('gem-in')?.value);
           edSong = JSON.parse(JSON.stringify(song)); edSel = 0; loadSong(song); renderEditor(); renderRefPanel();
-          const warns = checkMeasureBeats(song), mCnt = Math.ceil(totalBeats(song) / (song.beatsPerMeasure || 4));
+          const warns = checkMeasureBeats(song), mCnt = totalMeasures(song), pTxt = getPickup(song) > 0 ? '・弱起あり' : '';
           if ($('gem-st')) {
             $('gem-st').className = 'st-msg ok';
-            $('gem-st').textContent = `✅「${song.title}」を反映しました（${mCnt}小節 / ${song.notes.length}音・${warns.length ? `拍数ズレ${warns.length}箇所` : '拍数チェック OK'}）`;
+            $('gem-st').textContent = `✅「${song.title}」を反映しました（${mCnt}小節 / ${song.notes.length}音${pTxt}・${warns.length ? `拍数ズレ${warns.length}箇所` : '拍数チェック OK'}）`;
           }
           $('ed-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
         } catch (e) {
@@ -2532,6 +2647,13 @@
           const r = ec.getBoundingClientRect(), best = findEditorStaffHit(e.clientX - r.left, e.clientY - r.top, lastEdLayout);
           if (best >= 0) selectEd(best, true);
         });
+      }
+      const edHs = $('ed-hs');
+      if (edHs) {
+        edHs.addEventListener('scroll', () => {
+          if (edScrollRaf) return;
+          edScrollRaf = requestAnimationFrame(() => { edScrollRaf = 0; drawEditorStaffVisible(); });
+        }, { passive: true });
       }
       bindClick('btn-ed-add', () => { edSong.notes.splice(edSel + 1, 0, { ...(edSong.notes[edSel] || makeNote('G4', 1)), startBeat: 0 }); selectEd(edSel + 1, true); });
       bindClick('btn-ed-del', () => { if (edSong.notes.length > 1) { edSong.notes.splice(edSel, 1); selectEd(Math.max(0, edSel - 1), false); } });
@@ -2620,38 +2742,57 @@
     }
 
     function init() {
-      if ($('gem-prompt-ta')) $('gem-prompt-ta').value = DEFAULT_GEM_PROMPT;
-      try { const gu = localStorage.getItem(GEM_URL_KEY); if (gu && $('gem-url')) $('gem-url').value = gu; } catch (e) {}
-      try { const wl = localStorage.getItem(WIDTH_KEY); if (wl && MEASURE_WIDTH_PRESETS[wl]) st.widthLevel = wl; } catch (e) {}
-      loadMicCfg();
-      loadUpdCfg();
+      // 1. Bind all button & UI events FIRST so nothing can block button responsiveness
       bindAllEvents();
-      syncCiUI(); syncWidthUI(); syncMicCfgUI(); updateOctUI(); renderUpdUI();
 
+      // 2. Restore saved settings & prompt safely
+      try {
+        if ($('gem-prompt-ta')) $('gem-prompt-ta').value = DEFAULT_GEM_PROMPT;
+        const gu = localStorage.getItem(GEM_URL_KEY); if (gu && $('gem-url')) $('gem-url').value = gu;
+        const wl = localStorage.getItem(WIDTH_KEY); if (wl && MEASURE_WIDTH_PRESETS[wl]) st.widthLevel = wl;
+      } catch (e) {}
+      try { loadMicCfg(); } catch (e) {}
+      try { loadUpdCfg(); } catch (e) {}
+      try { syncCiUI(); syncWidthUI(); syncMicCfgUI(); updateOctUI(); renderUpdUI(); } catch (e) {}
+
+      // 3. Version update toast
       try {
         const prevVer = localStorage.getItem(UPD_PREV_VER_KEY);
         if (prevVer && compareSemVer(APP_VERSION, prevVer) > 0) toast(`🎉 v${APP_VERSION} にアップデートされました！`);
         localStorage.setItem(UPD_PREV_VER_KEY, APP_VERSION);
       } catch (e) {}
 
+      // 4. Load initial song (URL hash / last saved / default)
       let initSong = DEFAULT_SONG;
-      const mH = String(location.hash || '').match(/#sp=([A-Za-z0-9_-]+)/);
-      if (mH) {
-        try { initSong = saveScore(decodeShareCode(mH[1]), false); history.replaceState(null, '', location.pathname + location.search); toast(`📥「${initSong.title}」を受け取りました`); } catch (e) {}
-      } else {
-        try { const lid = localStorage.getItem(LAST_KEY); const found = lid && readLib().find(x => x.id === lid); if (found) initSong = found; } catch (e) {}
-      }
-      edSong = JSON.parse(JSON.stringify(initSong)); edSel = 0;
-      loadSong(initSong); renderEditor(); renderLibLists();
-      requestAnimationFrame(mainLoop);
+      try {
+        const mH = String(location.hash || '').match(/#sp=([A-Za-z0-9_-]+)/);
+        if (mH) {
+          initSong = saveScore(decodeShareCode(mH[1]), false);
+          history.replaceState(null, '', location.pathname + location.search);
+          toast(`📥「${initSong.title}」を受け取りました`);
+        } else {
+          const lid = localStorage.getItem(LAST_KEY);
+          const found = lid && readLib().find(x => x.id === lid);
+          if (found) initSong = found;
+        }
+      } catch (e) {}
 
-      startMic({ silent: true });
-      if (upd.autoCheck) setTimeout(() => checkForUpdates(false), 1200);
+      try {
+        edSong = JSON.parse(JSON.stringify(initSong)); edSel = 0;
+        loadSong(initSong); renderEditor(); renderLibLists();
+      } catch (e) { showFatalError(e); }
+
+      // 5. Start animation loop, default mic & background update check
+      requestAnimationFrame(mainLoop);
+      try { startMic({ silent: true }); } catch (e) {}
+      if (upd.autoCheck) setTimeout(() => { try { checkForUpdates(false); } catch (e) {} }, 1200);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function safeInit() {
       try { init(); } catch (e) { showFatalError(e); }
-    });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', safeInit);
+    else safeInit();
   })();
   </script>
 </body>
