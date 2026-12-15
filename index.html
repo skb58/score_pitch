@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.11" />
+  <meta name="app-version" content="1.0.13" />
   <title>ScorePitch — 楽譜スキャン＆音程チェック</title>
   <style>
     :root {
@@ -293,7 +293,7 @@
       <div style="min-width:0;flex:1">
         <div class="h-brand-row">
           <div class="h-brand">SCOREPITCH</div>
-          <button id="btn-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.11<span id="ver-dot" class="ver-dot"></span></button>
+          <button id="btn-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.13<span id="ver-dot" class="ver-dot"></span></button>
         </div>
         <div id="h-title" class="h-title">練習メロディ（連桁・臨時記号）</div>
         <div id="h-sub" class="h-sub">原調: C | BPM 96 | 4/4</div>
@@ -571,7 +571,7 @@
                 <button id="btn-set-imp" class="b-sm">📥 ファイル読込 (.json/.txt)</button>
               </div>
             </div>
-            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全24項目）</button>
+            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全26項目）</button>
             <div id="diag-out"></div>
           </div>
 
@@ -582,7 +582,7 @@
               <span id="upd-status-txt" class="upd-pill">未確認</span>
             </div>
             <div style="font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px">
-              <span>現在バージョン: <strong style="color:#fff">v1.0.11</strong> (2026-12-15)</span>
+              <span>現在バージョン: <strong style="color:#fff">v1.0.13</strong> (2026-12-16)</span>
               <span id="upd-last-chk">最終確認: 未実施</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
@@ -633,7 +633,10 @@
           <button id="btn-mlib-imp" class="b-sm">📥 ファイル読込</button>
           <button id="btn-mlib-sample" class="b-sm">🎼 サンプル</button>
         </div>
-        <div id="mlib-list" class="lib-list" style="max-height:46dvh"></div>
+        <div style="font-size:11px;font-weight:800;color:#bae6fd;margin-top:2px">🎼 内蔵サンプル楽譜（全6曲）</div>
+        <div id="mlib-builtin-list" class="lib-list" style="max-height:22dvh"></div>
+        <div style="font-size:11px;font-weight:800;color:var(--gold);margin-top:2px">📚 保存済み楽譜</div>
+        <div id="mlib-list" class="lib-list" style="max-height:26dvh"></div>
       </div>
       <div id="mlib-sec-tr" class="col-body hid">
         <button id="btn-tr-share" class="b-tr-act pri">📱 共有シートで送る</button>
@@ -654,7 +657,7 @@
       <div class="box-hd"><span>📦 バージョン・更新履歴・アップデート</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
       <div class="upd-sum">
         <div class="upd-ver-row">
-          <span>現在: <span style="color:#bae6fd">v1.0.11</span></span>
+          <span>現在: <span style="color:#bae6fd">v1.0.13</span></span>
           <span>最新: <span id="mupd-latest" style="color:var(--gold)">未確認</span></span>
         </div>
         <div id="mupd-msg" style="font-size:11px;color:var(--sub);line-height:1.45">
@@ -709,7 +712,7 @@
     }
 
     // 2. Version Constants, Changelog & Application State
-    const APP_VERSION = '1.0.11';
+    const APP_VERSION = '1.0.13';
     const UPD_CFG_KEY = 'sp_upd_cfg_v1';
     const UPD_DISMISS_KEY = 'sp_upd_dismiss_v1';
     const UPD_PREV_VER_KEY = 'sp_prev_ver_v1';
@@ -720,6 +723,24 @@
     const GEM_URL_KEY = 'sp_gem_url';
 
     const LOCAL_CHANGELOG = [
+      {
+        version: '1.0.13',
+        date: '2026-12-16',
+        title: '内蔵デフォルト楽譜（全6曲）追加＆ライブラリ切替UI (v1.0.13)',
+        changes: [
+          '練習メロディ・歓喜の歌・アメイジンググレイス（弱起）・きらきら星・グリーンスリーブス（弱起・6/8）・音階アルペジオ練習の計6曲を内蔵',
+          '📂 楽譜モーダル内に「内蔵サンプル楽譜（全6曲）」一覧を追加しワンタップ切替に対応'
+        ]
+      },
+      {
+        version: '1.0.12',
+        date: '2026-12-16',
+        title: 'ガイド音量0%ミュート修正＆デモ声シンセ発音対応 (v1.0.12)',
+        changes: [
+          'ガイド専用GainNode（guideBus）を導入し、スライダー操作のリアルタイム反映と0%時の完全ミュートを修正',
+          'デモ声ON再生時に柔らかいボイス風シンセ音が発音されるよう対応'
+        ]
+      },
       {
         version: '1.0.11',
         date: '2026-12-15',
@@ -927,12 +948,84 @@
       ].map(x => makeNote(x[0], x[1])))
     };
 
+    const BUILTIN_SCORES = [
+      DEFAULT_SONG,
+      {
+        id: 'builtin_ode_to_joy',
+        title: '歓喜の歌（ベートーヴェン）',
+        bpm: 112, beatsPerMeasure: 4, beatUnit: 4, fifths: 0, pickupBeats: 0,
+        notes: seqNotes([
+          ['E4',1],['E4',1],['F4',1],['G4',1],
+          ['G4',1],['F4',1],['E4',1],['D4',1],
+          ['C4',1],['C4',1],['D4',1],['E4',1],
+          ['E4',1.5],['D4',0.5],['D4',2],
+          ['E4',1],['E4',1],['F4',1],['G4',1],
+          ['G4',1],['F4',1],['E4',1],['D4',1],
+          ['C4',1],['C4',1],['D4',1],['E4',1],
+          ['D4',1.5],['C4',0.5],['C4',2]
+        ].map(x => makeNote(x[0], x[1])))
+      },
+      {
+        id: 'builtin_amazing_grace',
+        title: 'アメイジング・グレイス（弱起）',
+        bpm: 84, beatsPerMeasure: 3, beatUnit: 4, fifths: 1, pickupBeats: 1,
+        notes: seqNotes([
+          ['D4',1],
+          ['G4',2],['B4',0.5],['G4',0.5],
+          ['B4',2],['A4',1],
+          ['G4',2],['E4',1],
+          ['D4',2],['D4',1],
+          ['G4',2],['B4',0.5],['G4',0.5],
+          ['B4',2],['A4',1],
+          ['D5',3]
+        ].map(x => makeNote(x[0], x[1])))
+      },
+      {
+        id: 'builtin_twinkle',
+        title: 'きらきら星（音程基礎）',
+        bpm: 100, beatsPerMeasure: 4, beatUnit: 4, fifths: 0, pickupBeats: 0,
+        notes: seqNotes([
+          ['C4',1],['C4',1],['G4',1],['G4',1],
+          ['A4',1],['A4',1],['G4',2],
+          ['F4',1],['F4',1],['E4',1],['E4',1],
+          ['D4',1],['D4',1],['C4',2],
+          ['G4',1],['G4',1],['F4',1],['F4',1],
+          ['E4',1],['E4',1],['D4',2]
+        ].map(x => makeNote(x[0], x[1])))
+      },
+      {
+        id: 'builtin_greensleeves',
+        title: 'グリーンスリーブス（弱起・6/8）',
+        bpm: 76, beatsPerMeasure: 3, beatUnit: 8, fifths: 0, pickupBeats: 0.5,
+        notes: seqNotes([
+          ['A4',0.5],
+          ['C5',1],['D5',0.5],['E5',1],['F5',0.5],
+          ['E5',1.5],['D5',1],['B4',0.5],
+          ['G4',1],['A4',0.5],['B4',1],['C5',0.5],
+          ['A4',1.5],['A4',1],['G#4',0.5],
+          ['A4',1],['B4',0.5],['G#4',1],['E4',0.5],
+          ['A4',2.5],['R',0.5]
+        ].map(x => makeNote(x[0], x[1])))
+      },
+      {
+        id: 'builtin_scale_arpeggio',
+        title: '音階・アルペジオ基礎練習',
+        bpm: 96, beatsPerMeasure: 4, beatUnit: 4, fifths: -1, pickupBeats: 0,
+        notes: seqNotes([
+          ['F4',0.5],['G4',0.5],['A4',0.5],['Bb4',0.5],['C5',0.5],['D5',0.5],['E5',0.5],['F5',0.5],
+          ['F5',0.5],['E5',0.5],['D5',0.5],['C5',0.5],['Bb4',0.5],['A4',0.5],['G4',0.5],['F4',0.5],
+          ['F4',1],['A4',1],['C5',1],['F5',1],
+          ['C5',1],['A4',1],['F4',2]
+        ].map(x => makeNote(x[0], x[1])))
+      }
+    ];
+
     let curSong = JSON.parse(JSON.stringify(DEFAULT_SONG));
     let edSong = JSON.parse(JSON.stringify(DEFAULT_SONG));
     let edSel = 0, lastEdLayout = null, pendingDelId = null, edScrollRaf = 0;
 
-    // 3. Acoustic Piano Synth, Count-In Click & Mic Audio Graph
-    let actx = null, masterBus = null;
+    // 3. Acoustic Piano Synth, Demo Voice Synth, Count-In Click & Mic Audio Graph
+    let actx = null, masterBus = null, guideBus = null, demoVoice = null;
     let micStream = null, micSrc = null, micHpf = null, micAn = null, micProc = null, micMuteGain = null;
     let micBuf = null, micRingBuf = null, micRingPos = 0, micRingReady = false;
     const actNodes = new Set(), prevNodes = new Set(), schedSet = new Set();
@@ -945,6 +1038,9 @@
         masterBus = actx.createGain();
         masterBus.gain.value = 0.9;
         masterBus.connect(actx.destination);
+        guideBus = actx.createGain();
+        guideBus.gain.value = st.vol;
+        guideBus.connect(masterBus);
         actx.onstatechange = () => {
           if (actx && actx.state === 'suspended' && (st.micOn || st.playing)) {
             actx.resume().catch(() => {});
@@ -956,19 +1052,70 @@
     }
     function stopNodes(set) { set.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} }); set.clear(); }
 
-    function playPianoNote(midi, when, dur, gainVal, pool) {
+    function setGuideVolume(v) {
+      st.vol = clamp(Number(v) || 0, 0, 1);
+      if (guideBus && actx) {
+        guideBus.gain.setTargetAtTime(st.vol, actx.currentTime, 0.015);
+      }
+      if (st.vol <= 0.001) {
+        stopNodes(actNodes);
+        stopNodes(prevNodes);
+      }
+    }
+
+    function stopDemoVoice() {
+      if (!demoVoice) return;
+      const dv = demoVoice;
+      demoVoice = null;
+      try {
+        if (actx) dv.gain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.015);
+        setTimeout(() => {
+          try { dv.osc1.stop(); dv.osc2.stop(); } catch (e) {}
+          try { dv.osc1.disconnect(); dv.osc2.disconnect(); dv.g2.disconnect(); dv.flt.disconnect(); dv.gain.disconnect(); } catch (e) {}
+        }, 60);
+      } catch (e) {}
+    }
+
+    function updateDemoVoice(midi) {
+      if (!midi || midi <= 0) { stopDemoVoice(); return; }
+      const ctx = ensureAudio(); if (!ctx) return;
+      const t0 = ctx.currentTime, freq = m2hz(midi);
+      if (!demoVoice) {
+        const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), g2 = ctx.createGain();
+        const flt = ctx.createBiquadFilter(), gain = ctx.createGain();
+        osc1.type = 'triangle'; osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, t0);
+        osc2.frequency.setValueAtTime(freq * 2, t0);
+        g2.gain.value = 0.24;
+        flt.type = 'lowpass'; flt.frequency.value = 1150; flt.Q.value = 1.2;
+        gain.gain.setValueAtTime(0.0001, t0);
+        osc1.connect(flt); osc2.connect(g2); g2.connect(flt);
+        flt.connect(gain); gain.connect(masterBus);
+        osc1.start(t0); osc2.start(t0);
+        demoVoice = { osc1, osc2, g2, flt, gain };
+      }
+      demoVoice.osc1.frequency.setTargetAtTime(freq, t0, 0.016);
+      demoVoice.osc2.frequency.setTargetAtTime(freq * 2, t0, 0.016);
+      demoVoice.gain.gain.setTargetAtTime(0.16, t0, 0.02);
+    }
+
+    function playPianoNote(midi, when, dur, gainVal, pool, useGuideBus = true) {
       const ctx = ensureAudio(); if (!ctx || !midi) return;
+      if (useGuideBus && st.vol <= 0.001) return;
+      const rawGain = Number(gainVal);
+      if (!Number.isFinite(rawGain) || rawGain <= 0.0005) return;
       const t0 = Math.max(ctx.currentTime, when || ctx.currentTime), d = Math.max(0.08, dur || 0.35), f0 = m2hz(midi);
       const flt = ctx.createBiquadFilter(), g = ctx.createGain();
       flt.type = 'lowpass';
       flt.frequency.setValueAtTime(Math.min(7200, f0 * 9), t0);
       flt.frequency.exponentialRampToValueAtTime(Math.max(550, f0 * 2.4), t0 + d * 0.75);
-      const peak = Math.max(0.001, gainVal || 0.38);
+      const peak = Math.max(0.001, rawGain);
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(peak, t0 + 0.008);
       g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.24), t0 + d * 0.6);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.14);
-      flt.connect(g); g.connect(masterBus);
+      flt.connect(g);
+      g.connect((useGuideBus && guideBus) ? guideBus : masterBus);
       [[1, 1.0, 'triangle'], [2, 0.34, 'sine'], [3, 0.14, 'sine'], [4, 0.06, 'sine']].forEach(([mul, amp, type]) => {
         const osc = ctx.createOscillator(), og = ctx.createGain();
         osc.type = type; osc.frequency.setValueAtTime(f0 * mul, t0); og.gain.value = amp;
@@ -1281,6 +1428,7 @@
     function processPitch(now) {
       // Skip mic analysis & octave lock completely during count-in
       if (st.inCi) {
+        stopDemoVoice();
         if ($('hud-fi')) $('hud-fi').style.width = '0%';
         if ($('hud-note')) $('hud-note').textContent = '予備拍中';
         if ($('pitch-badge')) $('pitch-badge').textContent = '🥁 予備拍中';
@@ -1291,8 +1439,17 @@
       const isDemo = Boolean(st.demoOn && st.playing && !st.inCi);
       if (isDemo) {
         const cn = curSong.notes.find(n => st.beat >= n.startBeat && st.beat < n.startBeat + n.duration);
-        if (cn && !cn.isRest) { rawMidi = cn.midi + Math.sin(st.beat * 2.1) * 0.15; rms = 0.08; }
-      } else if (st.micOn && micAn && micBuf && actx) {
+        if (cn && !cn.isRest) {
+          rawMidi = cn.midi + Math.sin(st.beat * 2.1) * 0.15;
+          rms = 0.08;
+          updateDemoVoice(rawMidi);
+        } else {
+          stopDemoVoice();
+        }
+      } else {
+        stopDemoVoice();
+      }
+      if (!isDemo && st.micOn && micAn && micBuf && actx) {
         if (actx.state === 'suspended') actx.resume().catch(() => {});
         micAn.getFloatTimeDomainData(micBuf);
         let maxAbs = 0;
@@ -1797,7 +1954,7 @@
       } else { st.inCi = false; st.playStartAudio = ctx.currentTime + 0.03; }
     }
     function stopPlay(rewind) {
-      cancelCi(); st.playing = false; stopNodes(actNodes); schedSet.clear(); resetTracker();
+      cancelCi(); stopDemoVoice(); st.playing = false; stopNodes(actNodes); schedSet.clear(); resetTracker();
       if (rewind) st.beat = 0;
       if ($('btn-play')) $('btn-play').textContent = '▶ 再生';
       updatePosUI();
@@ -1825,7 +1982,7 @@
       curSong.notes.forEach((n, i) => {
         if (n.startBeat >= st.playStartBeat - 0.01 && n.startBeat <= look && !schedSet.has(i)) {
           schedSet.add(i);
-          if (!n.isRest && n.midi > 0) playPianoNote(n.midi, st.playStartAudio + (n.startBeat - st.playStartBeat) / bps, (n.duration / bps) * 0.94, st.vol * 0.45, actNodes);
+          if (!n.isRest && n.midi > 0) playPianoNote(n.midi, st.playStartAudio + (n.startBeat - st.playStartBeat) / bps, (n.duration / bps) * 0.94, 0.45, actNodes, true);
         }
       });
     }
@@ -1981,6 +2138,22 @@
     }
 
     function renderLibLists() {
+      const bEl = $('mlib-builtin-list');
+      if (bEl) {
+        bEl.innerHTML = '';
+        BUILTIN_SCORES.forEach(item => {
+          const isCur = curSong.id === item.id, row = document.createElement('div');
+          row.className = 'lib-item' + (isCur ? ' cur' : '');
+          const pTxt = getPickup(item) > 0 ? ` | 弱起:${getPickup(item)}拍` : '';
+          row.innerHTML = `<div style="min-width:0;flex:1"><div style="font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isCur ? '▶ ' : ''}${item.title.replace(/</g, '&lt;')}</div><div style="font-size:9.5px;color:var(--sub)">${KEY_NAME[String(item.fifths || 0)] || 'C'} | BPM${item.bpm} | ${item.notes.length}音${pTxt}</div></div><button class="b-rt" data-a="open">読込</button>`;
+          row.querySelector('[data-a="open"]').addEventListener('click', () => {
+            edSong = JSON.parse(JSON.stringify(item)); edSel = 0; loadSong(item); renderEditor();
+            $('modal-lib')?.classList.remove('show');
+            toast(`🎼「${item.title}」を読み込みました`);
+          });
+          bEl.appendChild(row);
+        });
+      }
       const list = readLib(), el = $('mlib-list');
       if (!el) return; el.innerHTML = '';
       if (!list.length) { el.innerHTML = '<div class="lib-empty">保存された楽譜はまだありません</div>'; return; }
@@ -2241,7 +2414,7 @@
       if (!edSong?.notes?.length) return;
       edSel = clamp(idx, 0, edSong.notes.length - 1);
       const n = edSong.notes[edSel];
-      if (play && n && !n.isRest && n.midi > 0) playPianoNote(n.midi, ensureAudio()?.currentTime, 0.35, 0.42, prevNodes);
+      if (play && n && !n.isRest && n.midi > 0) playPianoNote(n.midi, ensureAudio()?.currentTime, 0.35, 0.38, prevNodes, false);
       renderEditor();
       $('ed-lane')?.querySelector('.n-card.sel')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
@@ -2331,7 +2504,7 @@
         edSong.notes.forEach((n, i) => {
           if (n.startBeat <= nb + 0.16 * bps && !prev.sched.has(i)) {
             prev.sched.add(i);
-            if (!n.isRest && n.midi > 0) playPianoNote(n.midi, prev.startAudio + n.startBeat / bps, (n.duration / bps) * 0.94, st.vol * 0.5, prevNodes);
+            if (!n.isRest && n.midi > 0) playPianoNote(n.midi, prev.startAudio + n.startBeat / bps, (n.duration / bps) * 0.94, 0.5, prevNodes, true);
           }
         });
         renderEditor(); prev.raf = requestAnimationFrame(loop);
@@ -2474,6 +2647,18 @@
       const inWVal = parseFloat($('ed-in')?.style.width || '0');
       edSong = svEdSong; renderEditor();
       res.push(['24. アフタクト自動認識・小節計算整合＆長尺64小節の仮想スクロール幅検証', pkOk && cvW <= vw + 2 && inWVal > 256 * getEdPxBeat()]);
+      // 25. Guide volume 0% mute, realtime GainNode update & demo voice synth functions
+      const svVol = st.vol;
+      setGuideVolume(0);
+      const zeroVolOk = st.vol === 0 && (!guideBus || guideBus.gain.value <= 0.001);
+      setGuideVolume(0.65);
+      const liveVolOk = Math.abs(st.vol - 0.65) < 0.001;
+      setGuideVolume(svVol);
+      res.push(['25. ガイド音量0%完全ミュート・リアルタイム反映＆デモ声シンセ関数', zeroVolOk && liveVolOk && typeof updateDemoVoice === 'function' && typeof stopDemoVoice === 'function']);
+      // 26. Built-in default scores (all 6) beat verification & pickup check
+      const all6Valid = Array.isArray(BUILTIN_SCORES) && BUILTIN_SCORES.length === 6 && BUILTIN_SCORES.every(sc => sc.notes.length > 0 && checkMeasureBeats(sc).length === 0);
+      const hasPickupBuiltin = BUILTIN_SCORES.some(sc => getPickup(sc) > 0);
+      res.push(['26. 内蔵デフォルト楽譜（全6曲）の整合性＆全曲拍数チェック（弱起曲含む）', all6Valid && hasPickupBuiltin]);
 
       const pass = res.filter(x => x[1]).length;
       out.style.display = 'block';
@@ -2541,8 +2726,9 @@
       bindClick('btn-mic', toggleMic);
       bindClick('btn-demo', () => {
         st.demoOn = !st.demoOn;
+        if (!st.demoOn) stopDemoVoice();
         if ($('btn-demo')) { $('btn-demo').textContent = `🔊 デモ声: ${st.demoOn ? 'ON' : 'OFF'}`; $('btn-demo').classList.toggle('gold', st.demoOn); }
-        toast(st.demoOn ? '🔊 デモ声ON' : '🔊 デモ声OFF');
+        toast(st.demoOn ? '🔊 デモ声ON（再生中にボイス音が出ます）' : '🔊 デモ声OFF');
       });
       bindClick('btn-clr', () => { st.hist = []; resetSessOct(); toast('🗑️ 音程線を消去しました'); });
       bindClick('btn-adj', () => { $('drawer-lat')?.classList.toggle('open'); $('btn-adj')?.classList.toggle('on'); });
@@ -2564,7 +2750,7 @@
       });
 
       bindEvent('sl-bpm', 'input', e => { st.bpm = clamp(parseInt(e.target.value, 10) || 96, 40, 200); if ($('v-bpm')) $('v-bpm').textContent = String(st.bpm); updatePosUI(); });
-      bindEvent('sl-vol', 'input', e => { st.vol = clamp((parseInt(e.target.value, 10) || 0) / 100, 0, 1); if ($('v-vol')) $('v-vol').textContent = `${Math.round(st.vol * 100)}%`; });
+      bindEvent('sl-vol', 'input', e => { setGuideVolume((parseInt(e.target.value, 10) || 0) / 100); if ($('v-vol')) $('v-vol').textContent = `${Math.round(st.vol * 100)}%`; });
       bindEvent('sl-lat', 'input', e => { st.latMs = clamp(parseInt(e.target.value, 10) || 0, -200, 300); if ($('v-lat')) $('v-lat').textContent = `${st.latMs}ms`; });
       bindEvent('sl-tol', 'input', e => { st.tolCents = clamp(parseInt(e.target.value, 10) || 35, 20, 60); if ($('v-tol')) $('v-tol').textContent = `±${st.tolCents}セント`; });
       bindEvent('sl-mth', 'input', e => {
