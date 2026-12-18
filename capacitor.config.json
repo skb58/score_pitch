@@ -1,0 +1,8 @@
+{
+  "appId": "com.scorepitch.app",
+  "appName": "ScorePitch",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}

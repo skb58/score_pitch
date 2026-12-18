@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.13" />
+  <meta name="app-version" content="1.0.14" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ScorePitch" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>ScorePitch — 楽譜スキャン＆音程チェック</title>
   <style>
     :root {
@@ -293,7 +301,7 @@
       <div style="min-width:0;flex:1">
         <div class="h-brand-row">
           <div class="h-brand">SCOREPITCH</div>
-          <button id="btn-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.13<span id="ver-dot" class="ver-dot"></span></button>
+          <button id="btn-ver" class="ver-pill" title="更新履歴・アップデート確認">v1.0.14<span id="ver-dot" class="ver-dot"></span></button>
         </div>
         <div id="h-title" class="h-title">練習メロディ（連桁・臨時記号）</div>
         <div id="h-sub" class="h-sub">原調: C | BPM 96 | 4/4</div>
@@ -531,7 +539,10 @@
       <section id="view-settings" class="view">
         <div class="pad">
           <div class="box">
-            <div style="font-size:14px;font-weight:800">⚙️ 設定・診断</div>
+            <div class="box-hd">
+              <span style="font-size:14px;font-weight:800">⚙️ 設定・診断</span>
+              <button id="btn-set-back" class="b-ep">← 楽譜へ戻る</button>
+            </div>
             <div class="set-row">
               <span>🥁 予備拍（カウントイン）</span>
               <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#bae6fd">
@@ -571,8 +582,20 @@
                 <button id="btn-set-imp" class="b-sm">📥 ファイル読込 (.json/.txt)</button>
               </div>
             </div>
-            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全26項目）</button>
+            <button id="btn-diag" class="b-diag">🧪 動作セルフチェックを実行（全27項目）</button>
             <div id="diag-out"></div>
+          </div>
+
+          <!-- PWA App Install Card -->
+          <div class="box" style="border-color:rgba(34,197,94,.45)">
+            <div class="box-hd" style="color:var(--grn)">
+              <span>📱 アプリ化（ホーム画面にインストール）</span>
+              <span id="pwa-status-pill" class="upd-pill">ブラウザ起動</span>
+            </div>
+            <div id="pwa-desc" style="font-size:11px;color:var(--sub);line-height:1.45">
+              ホーム画面に追加すると全画面アプリとして起動でき、端末の戻るボタンで設定・編集画面やモーダルから楽譜画面へ戻れます。
+            </div>
+            <button id="btn-pwa-install" class="b-sm pri">📲 アプリとしてインストール</button>
           </div>
 
           <!-- Version & Git Update Management Card -->
@@ -582,7 +605,7 @@
               <span id="upd-status-txt" class="upd-pill">未確認</span>
             </div>
             <div style="font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px">
-              <span>現在バージョン: <strong style="color:#fff">v1.0.13</strong> (2026-12-16)</span>
+              <span>現在バージョン: <strong style="color:#fff">v1.0.14</strong> (2026-12-19)</span>
               <span id="upd-last-chk">最終確認: 未実施</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:4px">
@@ -657,7 +680,7 @@
       <div class="box-hd"><span>📦 バージョン・更新履歴・アップデート</span><button id="btn-mupd-x" class="b-rt">✕ 閉じる</button></div>
       <div class="upd-sum">
         <div class="upd-ver-row">
-          <span>現在: <span style="color:#bae6fd">v1.0.13</span></span>
+          <span>現在: <span style="color:#bae6fd">v1.0.14</span></span>
           <span>最新: <span id="mupd-latest" style="color:var(--gold)">未確認</span></span>
         </div>
         <div id="mupd-msg" style="font-size:11px;color:var(--sub);line-height:1.45">
@@ -712,7 +735,7 @@
     }
 
     // 2. Version Constants, Changelog & Application State
-    const APP_VERSION = '1.0.13';
+    const APP_VERSION = '1.0.14';
     const UPD_CFG_KEY = 'sp_upd_cfg_v1';
     const UPD_DISMISS_KEY = 'sp_upd_dismiss_v1';
     const UPD_PREV_VER_KEY = 'sp_prev_ver_v1';
@@ -723,6 +746,15 @@
     const GEM_URL_KEY = 'sp_gem_url';
 
     const LOCAL_CHANGELOG = [
+      {
+        version: '1.0.14',
+        date: '2026-12-19',
+        title: 'PWAアプリ化対応＆戻るボタンで楽譜画面へ復帰 (v1.0.14)',
+        changes: [
+          'PWA（manifest.json / sw.js / アイコン / インストールUI）に対応し、ホーム画面から全画面アプリとして起動可能に',
+          '設定画面・読込/編集画面・モーダル表示中に端末の戻るボタン（または画面上の「← 楽譜へ戻る」）を押すとホームの楽譜画面へ戻るよう対応'
+        ]
+      },
       {
         version: '1.0.13',
         date: '2026-12-16',
@@ -2148,7 +2180,7 @@
           row.innerHTML = `<div style="min-width:0;flex:1"><div style="font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isCur ? '▶ ' : ''}${item.title.replace(/</g, '&lt;')}</div><div style="font-size:9.5px;color:var(--sub)">${KEY_NAME[String(item.fifths || 0)] || 'C'} | BPM${item.bpm} | ${item.notes.length}音${pTxt}</div></div><button class="b-rt" data-a="open">読込</button>`;
           row.querySelector('[data-a="open"]').addEventListener('click', () => {
             edSong = JSON.parse(JSON.stringify(item)); edSel = 0; loadSong(item); renderEditor();
-            $('modal-lib')?.classList.remove('show');
+            closeModal('modal-lib');
             toast(`🎼「${item.title}」を読み込みました`);
           });
           bEl.appendChild(row);
@@ -2163,7 +2195,7 @@
         row.innerHTML = `<div style="min-width:0;flex:1"><div style="font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isCur ? '▶ ' : ''}${item.title.replace(/</g, '&lt;')}</div><div style="font-size:9.5px;color:var(--sub)">${KEY_NAME[String(item.fifths || 0)] || 'C'} | BPM${item.bpm} | ${item.notes.length}音</div></div><div style="display:flex;gap:4px"><button class="b-rt" data-a="open">開く</button><button class="b-rt del" data-a="del">${pendingDelId === item.id ? '削除確認' : '🗑️'}</button></div>`;
         row.querySelector('[data-a="open"]').addEventListener('click', () => {
           edSong = JSON.parse(JSON.stringify(item)); edSel = 0; loadSong(item); renderEditor();
-          $('modal-lib')?.classList.remove('show');
+          closeModal('modal-lib');
           toast(`🎼「${item.title}」を開きました`);
         });
         row.querySelector('[data-a="del"]').addEventListener('click', () => {
@@ -2512,17 +2544,109 @@
       prev.raf = requestAnimationFrame(loop);
     }
 
-    // 11. Tab Switch & 24-Item Automated Self-Check
-    function switchTab(tab) {
+    // 11. PWA Support, App Back-Button Navigation, Tab Switch & 27-Item Self-Check
+    let deferredInstallPrompt = null;
+    let navIgnorePop = false;
+
+    const isStandaloneApp = () => Boolean(
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator?.standalone === true
+    );
+
+    function pushNavHistory(tab, modal) {
+      try { history.pushState({ spNav: true, tab, modal: modal || null }, ''); } catch (e) {}
+    }
+    function replaceNavHistory(tab, modal) {
+      try { history.replaceState({ spNav: true, tab, modal: modal || null }, ''); } catch (e) {}
+    }
+
+    function openModal(id) {
+      const el = $(id); if (!el) return;
+      const wasOpen = el.classList.contains('show');
+      el.classList.add('show');
+      if (!wasOpen) pushNavHistory(st.tab, id);
+    }
+
+    function closeModal(id, opts = {}) {
+      const el = $(id); if (!el) return;
+      const wasOpen = el.classList.contains('show');
+      el.classList.remove('show');
+      if (wasOpen && !opts.fromPop && history.state?.spNav && history.state?.modal === id) {
+        navIgnorePop = true;
+        try { history.back(); } catch (e) { navIgnorePop = false; }
+      }
+    }
+
+    function updatePwaUI() {
+      const pill = $('pwa-status-pill'), desc = $('pwa-desc'), btn = $('btn-pwa-install');
+      if (isStandaloneApp()) {
+        if (pill) { pill.className = 'upd-pill ok'; pill.textContent = 'アプリ起動中'; }
+        if (desc) desc.textContent = '現在、ホーム画面からスタンドアロンアプリとして起動しています。端末の戻るボタンで楽譜画面へ戻れます。';
+        if (btn) btn.textContent = '✅ インストール済み（アプリ起動中）';
+      } else if (deferredInstallPrompt) {
+        if (pill) { pill.className = 'upd-pill new'; pill.textContent = 'インストール可'; }
+        if (desc) desc.textContent = '下のボタンを押すとホーム画面に ScorePitch アプリを追加できます（オフライン起動対応）。';
+        if (btn) btn.textContent = '📲 今すぐアプリをインストール';
+      } else {
+        if (pill) { pill.className = 'upd-pill'; pill.textContent = 'ブラウザ起動'; }
+        if (btn) btn.textContent = '📲 アプリ化の手順を表示 / インストール';
+      }
+    }
+
+    function initPwaSupport() {
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updatePwaUI();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        updatePwaUI();
+        toast('🎉 ScorePitch をアプリとしてインストールしました！');
+      });
+      const canSw = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (canSw && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      updatePwaUI();
+    }
+
+    function switchTab(tab, opts = {}) {
+      const prevTab = st.tab;
       st.tab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       $(`view-${tab}`)?.classList.add('active');
       document.querySelectorAll('.nb').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      if ($('btn-hdr-tab')) $('btn-hdr-tab').textContent = tab === 'scan' ? '🎵 練習へ' : '📷 読込/編集';
+      if ($('btn-hdr-tab')) $('btn-hdr-tab').textContent = tab === 'practice' ? '📷 読込/編集' : '🎵 楽譜へ';
       if (tab === 'practice') { stopPrev(); drawPractice(); }
       else if (tab === 'scan') { stopPlay(false); renderEditor(); renderRefPanel(); }
       else stopPlay(false);
+
+      if (!opts.fromPop && !opts.skipHistory && prevTab !== tab) {
+        if (tab === 'practice') {
+          if (history.state?.spNav && history.state?.tab !== 'practice') {
+            navIgnorePop = true;
+            try { history.back(); } catch (e) { navIgnorePop = false; }
+          } else {
+            replaceNavHistory('practice', null);
+          }
+        } else {
+          if (history.state?.spNav && history.state?.tab === 'practice' && !history.state?.modal) {
+            pushNavHistory(tab, null);
+          } else {
+            replaceNavHistory(tab, null);
+          }
+        }
+      }
     }
+
+    function handleAppBack(fromPop = false) {
+      if ($('modal-ver')?.classList.contains('show')) { closeModal('modal-ver', { fromPop }); return true; }
+      if ($('modal-lib')?.classList.contains('show')) { closeModal('modal-lib', { fromPop }); return true; }
+      if (st.tab !== 'practice') { switchTab('practice', { fromPop }); return true; }
+      return false;
+    }
+    window.ScorePitchHandleBack = () => handleAppBack(false);
 
     function runSelfCheck() {
       const out = $('diag-out'); if (!out) return;
@@ -2659,6 +2783,15 @@
       const all6Valid = Array.isArray(BUILTIN_SCORES) && BUILTIN_SCORES.length === 6 && BUILTIN_SCORES.every(sc => sc.notes.length > 0 && checkMeasureBeats(sc).length === 0);
       const hasPickupBuiltin = BUILTIN_SCORES.some(sc => getPickup(sc) > 0);
       res.push(['26. 内蔵デフォルト楽譜（全6曲）の整合性＆全曲拍数チェック（弱起曲含む）', all6Valid && hasPickupBuiltin]);
+      // 27. PWA metadata & Settings back navigation to Practice (sheet music) screen
+      const hasManifest = Boolean(document.querySelector('link[rel="manifest"]'));
+      const hasThemeMeta = Boolean(document.querySelector('meta[name="theme-color"]'));
+      const svTab = st.tab;
+      switchTab('settings', { fromPop: true, skipHistory: true });
+      const backHandled = handleAppBack(true);
+      const backToHomeOk = backHandled && st.tab === 'practice';
+      switchTab(svTab, { fromPop: true, skipHistory: true });
+      res.push(['27. PWAメタ設定＆設定画面から戻る操作で楽譜画面へ復帰', hasManifest && hasThemeMeta && Boolean($('btn-set-back')) && typeof window.ScorePitchHandleBack === 'function' && backToHomeOk]);
 
       const pass = res.filter(x => x[1]).length;
       out.style.display = 'block';
@@ -2669,13 +2802,52 @@
     // 12. Event Binding & Safe Init
     function bindAllEvents() {
       bindClick('btn-err-x', () => $('err-bar')?.classList.remove('show'));
-      bindClick('btn-ver', () => { renderUpdUI(); $('modal-ver')?.classList.add('show'); });
-      bindClick('btn-hdr-lib', () => { renderLibLists(); $('modal-lib')?.classList.add('show'); });
-      bindClick('btn-hdr-tab', () => switchTab(st.tab === 'scan' ? 'practice' : 'scan'));
+      bindClick('btn-ver', () => { renderUpdUI(); openModal('modal-ver'); });
+      bindClick('btn-hdr-lib', () => { renderLibLists(); openModal('modal-lib'); });
+      bindClick('btn-hdr-tab', () => switchTab(st.tab === 'practice' ? 'scan' : 'practice'));
+      bindClick('btn-set-back', () => switchTab('practice'));
       document.querySelectorAll('.nb').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
+      // Android / Browser Back Button & Capacitor backbutton support
+      window.addEventListener('popstate', () => {
+        if (navIgnorePop) { navIgnorePop = false; return; }
+        handleAppBack(true);
+      });
+      document.addEventListener('backbutton', e => {
+        if (handleAppBack(false)) { try { e.preventDefault(); } catch (err) {} }
+      });
+      try {
+        const capApp = window.Capacitor?.Plugins?.App;
+        if (capApp && typeof capApp.addListener === 'function') {
+          capApp.addListener('backButton', () => {
+            if (!handleAppBack(false) && typeof capApp.exitApp === 'function') {
+              capApp.exitApp();
+            }
+          });
+        }
+      } catch (e) {}
+
+      // PWA Install Button
+      bindClick('btn-pwa-install', async () => {
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice?.outcome === 'accepted') toast('📲 アプリをインストール中...');
+          } catch (e) {}
+          deferredInstallPrompt = null;
+          updatePwaUI();
+          return;
+        }
+        if (isStandaloneApp()) { toast('✅ すでにアプリとして起動中です'); return; }
+        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (isIos) toast('📱 Safari下の共有ボタン →「ホーム画面に追加」でアプリ化できます');
+        else if (location.protocol === 'file:') toast('📱 GitHub Pages等に配置してChromeメニュー「アプリをインストール」で追加できます');
+        else toast('📱 Chrome右上のメニュー（⋮）→「アプリをインストール」または「ホーム画面に追加」を選んでください');
+      });
+
       // Update Banner & Modal Controls
-      bindClick('btn-upd-open', () => { renderUpdUI(); $('modal-ver')?.classList.add('show'); });
+      bindClick('btn-upd-open', () => { renderUpdUI(); openModal('modal-ver'); });
       bindClick('btn-upd-dismiss', () => {
         if (upd.latestVersion) try { localStorage.setItem(UPD_DISMISS_KEY, upd.latestVersion); } catch (e) {}
         $('upd-banner')?.classList.remove('show');
@@ -2691,9 +2863,9 @@
         saveUpdCfg();
       });
       bindClick('btn-upd-check', () => checkForUpdates(true));
-      bindClick('btn-upd-modal', () => { renderUpdUI(); $('modal-ver')?.classList.add('show'); });
-      bindClick('btn-mupd-x', () => $('modal-ver')?.classList.remove('show'));
-      bindClick('modal-ver', e => { if (e.target === $('modal-ver')) $('modal-ver').classList.remove('show'); });
+      bindClick('btn-upd-modal', () => { renderUpdUI(); openModal('modal-ver'); });
+      bindClick('btn-mupd-x', () => closeModal('modal-ver'));
+      bindClick('modal-ver', e => { if (e.target === $('modal-ver')) closeModal('modal-ver'); });
       bindClick('btn-mupd-check', () => checkForUpdates(true));
       bindClick('btn-mupd-apply', applyAppUpdate);
       bindClick('btn-mupd-dl', async () => {
@@ -2891,7 +3063,7 @@
       ['lib-title','lib-time','lib-key','lib-bpm'].forEach(id => bindEvent(id, 'change', applyMeta));
       bindClick('btn-lib-save', () => { applyMeta(); const s = saveScore(edSong, false); edSong.id = s.id; renderLibLists(); toast(`💾「${s.title}」を保存しました`); });
       bindClick('btn-lib-saveas', () => { applyMeta(); const s = saveScore(edSong, true); edSong.id = s.id; renderLibLists(); toast(`📑「${s.title}」を別名保存しました`); });
-      bindClick('btn-lib-modal', () => { applyMeta(); renderLibLists(); $('modal-lib')?.classList.add('show'); });
+      bindClick('btn-lib-modal', () => { applyMeta(); renderLibLists(); openModal('modal-lib'); });
 
       bindClick('btn-set-imp', () => $('lib-file-in')?.click());
       bindClick('btn-mlib-imp', () => $('lib-file-in')?.click());
@@ -2908,10 +3080,10 @@
         r.readAsText(f);
       });
       bindClick('btn-set-bak', () => { const a = readLib(); if (!a.length) { toast('⚠️ 保存曲がありません'); return; } downloadFile(JSON.stringify({ format: 'scorepitch-backup', version: 1, scores: a }, null, 2), 'scorepitch_backup.json'); });
-      bindClick('btn-mlib-sample', () => { edSong = JSON.parse(JSON.stringify(DEFAULT_SONG)); edSel = 0; loadSong(DEFAULT_SONG); renderEditor(); $('modal-lib')?.classList.remove('show'); toast('🎼 サンプル曲を読込ました'); });
+      bindClick('btn-mlib-sample', () => { edSong = JSON.parse(JSON.stringify(DEFAULT_SONG)); edSel = 0; loadSong(DEFAULT_SONG); renderEditor(); closeModal('modal-lib'); toast('🎼 サンプル曲を読込ました'); });
 
-      bindClick('btn-mlib-x', () => $('modal-lib')?.classList.remove('show'));
-      bindClick('modal-lib', e => { if (e.target === $('modal-lib')) $('modal-lib').classList.remove('show'); });
+      bindClick('btn-mlib-x', () => closeModal('modal-lib'));
+      bindClick('modal-lib', e => { if (e.target === $('modal-lib')) closeModal('modal-lib'); });
       bindClick('tab-mlib-list', () => { $('tab-mlib-list')?.classList.add('on'); $('tab-mlib-tr')?.classList.remove('on'); $('mlib-sec-list')?.classList.remove('hid'); $('mlib-sec-tr')?.classList.add('hid'); });
       bindClick('tab-mlib-tr', () => { $('tab-mlib-tr')?.classList.add('on'); $('tab-mlib-list')?.classList.remove('on'); $('mlib-sec-tr')?.classList.remove('hid'); $('mlib-sec-list')?.classList.add('hid'); });
       bindClick('btn-mlib-save', () => { const s = saveScore(curSong, false); curSong.id = s.id; renderLibLists(); toast(`💾「${s.title}」を保存しました`); });
@@ -2996,7 +3168,9 @@
         loadSong(initSong); renderEditor(); renderLibLists();
       } catch (e) { showFatalError(e); }
 
-      // 5. Start animation loop, default mic & background update check
+      // 5. Initialize Home history state, PWA support, animation loop & default mic
+      replaceNavHistory('practice', null);
+      try { initPwaSupport(); } catch (e) {}
       requestAnimationFrame(mainLoop);
       try { startMic({ silent: true }); } catch (e) {}
       if (upd.autoCheck) setTimeout(() => { try { checkForUpdates(false); } catch (e) {} }, 1200);

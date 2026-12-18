@@ -1,0 +1,18 @@
+{
+  "name": "scorepitch",
+  "version": "1.0.14",
+  "private": true,
+  "description": "ScorePitch — 楽譜スキャン＆音程チェック (PWA + Android APK)",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-android.mjs --web-only",
+    "prepare:android": "node scripts/prepare-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0"
+  }
+}
